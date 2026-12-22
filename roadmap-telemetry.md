@@ -1,6 +1,6 @@
 # Roadmap: DB Battle รอบ 2 — Telemetry (Logs / Traces / Metrics)
 
-> ต่อจากรอบแรก: [roadmap.md](roadmap.md) · ผลรอบแรก: [results/scoreboard_L.md](results/scoreboard_L.md), [results/scoreboard_L_TH_v2.docx](results/scoreboard_L_TH_v2.docx)
+> ต่อจากรอบแรก: [docs/round1/roadmap.md](docs/round1/roadmap.md) · ผลรอบแรก: [results/scoreboard_L.md](results/scoreboard_L.md), [results/scoreboard_L_TH_v2.docx](results/scoreboard_L_TH_v2.docx)
 > เกี่ยวข้อง: [hardware-constraints.md](hardware-constraints.md) · โปรเจกต์ที่จะนำผลไปใช้: `E:\Shared\Intern\Telemetry Collection Service`
 > อัปเดตล่าสุด: 2026-12-22
 
@@ -34,12 +34,11 @@
 
 | ไฟล์ / โฟลเดอร์ | คืออะไร |
 |---|---|
-| `db-battle-plan.md`, `roadmap.md`, `dataset.md`, `hardware-constraints.md` | แผนและข้อมูลของรอบแรก |
-| `HOW_TO_RUN.md`, `RUN_CHECKLIST.md` | วิธีรัน (ผู้ใช้รันเอง) |
-| `HOW_TO_READ_RESULTS.md` | เกณฑ์อ่านผลแต่ละหมวด ทิศทาง (ยิ่งมาก/น้อยยิ่งดี) และการตรวจ hash |
-| `bench\` | โค้ด benchmark (Python): `runner.py` ลำดับรอบ, `config.py` พารามิเตอร์, `timing.py` วัดเวลา + hash คำตอบ, `report.py` ทำ summary และ scoreboard, `adapters\<db>_.py` โค้ดเฉพาะของแต่ละ DB |
-| `run\*.ps1` | สคริปต์ PowerShell ที่ผู้ใช้รัน (`run_<db>.ps1 -Size L`, `generate_data.ps1`, `compare.ps1`) |
-| `docker\docker-compose.yml` | DB ทุกตัว แยก profile เปิดทีละตัว |
+| `docs\round1\` | แผน, dataset, วิธีรัน, วิธีอ่านผลของรอบแรก (โค้ดรอบแรกอยู่ที่ git tag `round1`) |
+| `HOW_TO_RUN.md` | วิธีรันรอบสอง (ผู้ใช้รันเอง) |
+| `bench\` | โค้ด benchmark รอบสอง (Python): `prepare.py` ตัดขนาด + คำถามพร้อมคำตอบ, `runner.py` รอบ T1–T13 + ตรวจคำตอบ, `config.py` พารามิเตอร์, `report.py` summary และ scoreboard, `adapters\<db>_.py` โค้ดเฉพาะของแต่ละ DB |
+| `run\*.ps1` | สคริปต์ PowerShell ที่ผู้ใช้รัน (`prepare_data.ps1`, `run_<db>.ps1`, `run_all.ps1`, `compare.ps1`) |
+| `docker\docker-compose.yml` | DB ทุกตัว แยก profile เปิดทีละตัว (`docker\.env` = เวอร์ชัน image) |
 | `results\<db>_<size>_<เวลา>\` | ผลแต่ละครั้ง: `summary.md`, `results.json`, `docker_stats.jsonl`, log ต่าง ๆ |
 | `results\scoreboard_L.md` | ตารางคะแนนขนาด L (ภาษาอังกฤษ สร้างจาก `run\compare.ps1`) |
 | `results\scoreboard_M_TH.docx`, `results\scoreboard_L_TH_v2.docx` | รายงานภาษาไทยของขนาด M และ L (v2 = ฉบับอ่านง่ายสำหรับคนนอก ใช้ฉบับนี้เป็นแบบ) |
@@ -49,9 +48,9 @@
 ### 0.4 สถานะ ณ วันที่ 2026-12-22
 
 - รอบแรกครบทุกขนาด ทำรายงาน L แล้ว (`scoreboard_L_TH_v2.docx`)
-- รอบสอง **Phase 1 เกือบเสร็จ**: RE2-SS และ RE2-OB โหลด ตรวจ md5 และแตกไฟล์แล้ว RE2-OB มี traces พร้อม `parentSpanID` → **ไม่ต้องโหลด RE2-TT** (ผลตรวจในหัวข้อ 3.2 และ 3.3)
-- งานที่เหลือของ Phase 1 (ทางเลือก): โหลด ClickStack sample และ RE3 ชุดเล็ก, เขียน `dataset-telemetry.md`
-- **งานถัดไป:** Phase 2 แปลงข้อมูลเป็น OTLP (กฎทำความสะอาดข้อมูลที่ตกลงแล้วอยู่ในหัวข้อ 3.3.1)
+- รอบสอง Phase 1 เสร็จ: RE2-SS และ RE2-OB โหลด ตรวจ md5 และแตกไฟล์แล้ว (ตรวจซ้ำบนเครื่อง Windows 2026-12-22: md5 ตรง ไฟล์ครบ) RE2-OB มี traces พร้อม `parentSpanID` → **ไม่ต้องโหลด RE2-TT**
+- รอบสอง **Phase 2–4 เขียนสคริปต์เสร็จแล้ว** และทดสอบกับ DB จริงทั้ง 4 ตัวด้วยข้อมูลชุดเล็ก (ทุกคำตอบตรง ยกเว้นข้อจำกัดใน `HOW_TO_RUN.md` หัวข้อ 4)
+- **งานถัดไป:** ผู้ใช้รัน `.\run\prepare_data.ps1 -Size S,M,L` แล้ว `.\run\run_all.ps1 -Size S -Quick` → M → L (Phase 5–6)
 - ข้อมูลที่ดาวน์โหลดมาถือเป็นข้อมูลภายนอก: อ่านด้วย `python -I` และอย่ารันสคริปต์ใด ๆ จากในโฟลเดอร์ dataset
 - RE2-OB โหลดและตรวจบน **เครื่อง Linux** (ไดรฟ์ภายนอก My Passport, path `/run/media/<user>/My Passport/Shared/Intern/find_best_db`) ไม่ใช่เครื่อง Windows เดิม ถ้าใช้ Linux ให้ใช้ `curl` / `md5sum` แทน `curl.exe` / `Get-FileHash` ในหัวข้อ 3.6
 
@@ -225,10 +224,10 @@ curl.exe -L -C - --retry 10 --retry-all-errors -o RE2-TT.zip "https://zenodo.org
 | Phase | ชื่อ | ระยะเวลา | ผลลัพธ์ | สถานะ |
 |---|---|---|---|---|
 | 0 | วางแผนและเลือก DB / dataset | 1 วัน | ไฟล์นี้ | ✅ เสร็จ |
-| 1 | เตรียม dataset | 1–2 วัน | RE2-OB โหลดและตรวจแล้ว รู้ว่ามี traces หรือไม่ | 🟡 เกือบเสร็จ (OB ตรวจแล้ว มี traces เหลืองานทางเลือก) |
-| 2 | แปลงข้อมูลเป็น OTLP | 2–3 วัน | สคริปต์แปลง + ข้อมูล S/M/L | ⬜ |
-| 3 | เตรียม DB 4 ตัว | 2 วัน | `docker-compose` profile ใหม่ + OTel Collector | ⬜ |
-| 4 | สร้างรอบทดสอบ telemetry | 3–4 วัน | สคริปต์วัดผลชุดใหม่ (หัวข้อ 5) | ⬜ |
+| 1 | เตรียม dataset | 1–2 วัน | RE2-OB โหลดและตรวจแล้ว รู้ว่ามี traces หรือไม่ | ✅ (เหลืองานทางเลือก) |
+| 2 | แปลงข้อมูลเป็น OTLP | 2–3 วัน | สคริปต์แปลง + ข้อมูล S/M/L | ✅ สคริปต์ ⏳ รอรันข้อมูลเต็ม |
+| 3 | เตรียม DB 4 ตัว | 2 วัน | `docker-compose` profile ใหม่ (ไม่ใช้ OTel Collector) | ✅ |
+| 4 | สร้างรอบทดสอบ telemetry | 3–4 วัน | สคริปต์วัดผลชุดใหม่ (หัวข้อ 5) | ✅ |
 | 5 | รอบทดลองขนาด S | 1 วัน | แก้บั๊ก ตรวจว่าทุก DB ตอบตรงกัน | ⬜ |
 | 6 | แข่งจริงขนาด M และ L | 3–4 วัน | ผลครบทุกรอบ | ⬜ |
 | 7 | วิเคราะห์และทำรายงาน | 2–3 วัน | scoreboard + รายงานภาษาไทยแบบอ่านง่าย | ⬜ |
@@ -280,24 +279,25 @@ curl.exe -L -C - --retry 10 --retry-all-errors -o RE2-TT.zip "https://zenodo.org
   - traces: traceID, spanID, parentSpanID, serviceName, operationName, startTime/duration (µs → ns), status (3.3.1 ข้อ 4)
   - metrics: แปลงตารางกว้าง (1 คอลัมน์ต่อ metric) เป็น gauge ทีละจุด
   - ทุกรายการใส่ attribute `system` (3.3.1 ข้อ 7)
-- [ ] ต่อเวลาของ 90 เคสต่อระบบ (เคสละราว 24 นาที) ให้เป็นเส้นเวลาเดียวกัน เลื่อนทุกชนิดของเคสเดียวกันด้วยค่าเดียวกัน (3.3.1 ข้อ 5)
+- [x] ต่อเวลาของ 90 เคสต่อระบบ (เคสละราว 24 นาที) ให้เป็นเส้นเวลาเดียวกัน เลื่อนทุกชนิดของเคสเดียวกันด้วยค่าเดียวกัน (3.3.1 ข้อ 5)
 - [x] ดึงระดับ log จากข้อความ: SS ว่างทุกบรรทัด, OB ว่างบางส่วน (กฎ 4 ชั้น หัวข้อ 3.3.2)
-- [ ] ตัดข้อมูลเป็นขนาด S / M / L แบบกำหนดผลได้ (fix seed) ให้ S ⊂ M ⊂ L
-- [ ] สร้างชุดคำถามสำหรับทดสอบ (คำค้น, trace ID, ช่วงเวลา) และคำนวณคำตอบที่ถูกไว้ล่วงหน้า (trace ID สำหรับ T6 เลือกเฉพาะ trace ที่มี root เดียวและไม่มี spanID ซ้ำ ตาม 3.3.1 ข้อ 2)
-- [ ] เก็บข้อมูลที่แปลงแล้วเป็นไฟล์ (เช่น OTLP protobuf หรือ JSON lines) เพื่อให้ไม่ต้องแปลงซ้ำตอนวัดผล
+- [x] ตัดข้อมูลเป็นขนาด S / M / L แบบกำหนดผลได้ (fix seed) ให้ S ⊂ M ⊂ L (`bench/prepare.py`: เรียงตามเวลาแล้วเอา N แถวแรก)
+- [x] สร้างชุดคำถามสำหรับทดสอบ (คำค้น, trace ID, ช่วงเวลา) และคำนวณคำตอบที่ถูกไว้ล่วงหน้า (trace ID สำหรับ T6 เลือกเฉพาะ trace ที่มี root เดียวและไม่มี spanID ซ้ำ ตาม 3.3.1 ข้อ 2)
+- [x] เก็บข้อมูลที่แปลงแล้วเป็นไฟล์ JSON lines (gzip) ไฟล์ละ 200,000 แถว เพื่อให้ไม่ต้องแปลงซ้ำตอนวัดผล
+- [x] จุดตัด T13 แยกตามชนิดข้อมูล ลงต้นชั่วโมงที่อยู่ในช่วงข้อมูลและใกล้กลางที่สุด (ผู้ใช้เลือก 2026-12-22)
+- [ ] รันข้อมูลเต็มบนเครื่องทดสอบ (`.\run\prepare_data.ps1 -Size S,M,L`) แล้วตรวจ `manifest.json` เทียบกับหัวข้อ 3.3.2
 
 ---
 
 ## Phase 3: เตรียม DB 4 ตัว
 
-- [ ] เพิ่ม profile ใน `docker/docker-compose.yml`: clickhouse-otel, greptimedb, openobserve, opensearch-otel
-- [ ] ใช้เพดานเดียวกับรอบ L: **4 CPU / 8 GB ต่อ container** รันทีละตัว
-- [ ] ตัดสินใจวิธีส่งข้อมูล:
-  - ทางเลือก A: ส่งผ่าน OpenTelemetry Collector ตัวเดียวกันทุก DB (ยุติธรรมกว่า วัดรวม collector)
-  - ทางเลือก B: ส่งตรงเข้า endpoint OTLP ของแต่ละ DB (ใกล้การใช้งานจริงของแต่ละตัว)
-- [ ] ClickHouse: ใช้ schema มาตรฐานของ OTel exporter ตั้ง TTL และ partition ตามวัน
-- [ ] OpenSearch: ตั้ง heap 4 GB เหมือนรอบ L
-- [ ] จดเวอร์ชันของทุก DB และ Collector
+- [x] profile ใน `docker/docker-compose.yml`: clickhouse, opensearch, greptimedb, openobserve
+- [x] เพดาน 4 CPU / 6 GB (S, M) และ 4 CPU / 8 GB (L) ต่อ container รันทีละตัว (เหมือนรอบแรก)
+- [x] วิธีส่งข้อมูล (ผู้ใช้ยืนยัน 2026-12-22): **ส่งตรงเข้า bulk API ของแต่ละ DB** ด้วยแถวแบบเดียวกัน ไม่ผ่าน OTel Collector
+  (ClickHouse และ OpenSearch ไม่มี OTLP endpoint ในตัว) ข้อเสีย: ไม่ได้วัดเส้นทาง OTLP จริง ต้องเขียนไว้ในรายงาน
+- [x] ClickHouse: MergeTree แบบ OTel exporter (ts เป็น Int64 ns + CODEC Delta/ZSTD) partition รายชั่วโมงเพื่อให้ T13 ลบทั้ง partition ได้
+- [x] OpenSearch: heap 3 GB (S/M) / 4 GB (L) เหมือนรอบแรก
+- [x] จดเวอร์ชัน: `docker/.env` (ClickHouse 25.8, OpenSearch 3.1.0, GreptimeDB v1.3.3, OpenObserve v1.2.0) และในผลแต่ละครั้ง
 
 ---
 
@@ -319,10 +319,10 @@ curl.exe -L -C - --retry 10 --retry-all-errors -o RE2-TT.zip "https://zenodo.org
 | T12 | ทรัพยากร | เวลาเปิดจนพร้อมใช้ | กู้คืนหลังรีสตาร์ต | วินาที ⬇️ |
 | T13 | ดูแลระบบ | ลบข้อมูลเก่ากว่า N วัน (retention) | ลบข้อมูลตามแพ็กเกจลูกค้า | วินาที ⬇️ + พื้นที่คืน |
 
-- [ ] ยืนยันรายการทดสอบ (ข้อ T6–T7 ขึ้นกับว่าข้อมูลมี traces ครบไหม)
-- [ ] เขียน adapter ของแต่ละ DB (เก็บแบบเดียวกับ `bench/adapters/` ของรอบแรก)
-- [ ] ตรวจความถูกต้องแบบรอบแรก: ทุก DB ต้องตอบคำถามเดียวกันได้คำตอบเดียวกัน
-- [ ] ใช้ระบบเก็บผลและ scoreboard เดิม (`bench/report.py`) ปรับชื่อรอบใหม่
+- [x] ยืนยันรายการทดสอบ T1–T13 (มี traces ครบ)
+- [x] เขียน adapter ของแต่ละ DB (`bench/adapters/{clickhouse_,opensearch_,greptimedb_,openobserve_}.py`)
+- [x] ตรวจความถูกต้อง: ทุกคำถามเทียบกับคำตอบที่คำนวณไว้ด้วย DuckDB ตอนเตรียมข้อมูล (ไม่ใช่แค่เทียบ hash ระหว่าง DB แบบรอบแรก)
+- [x] ระบบเก็บผลและ scoreboard (`bench/report.py`) เปลี่ยนเป็นรอบ T1–T13 แล้ว scoreboard รอบสองชื่อ `results/scoreboard_r2_<size>.md`
 
 ---
 
@@ -340,7 +340,7 @@ curl.exe -L -C - --retry 10 --retry-all-errors -o RE2-TT.zip "https://zenodo.org
 |---|---|
 | ~~RE2-OB มี traces ไหม และมี `parent_span_id` ไหม~~ | ✅ ตอบแล้ว: มีทั้งคู่ (หัวข้อ 3.3) |
 | ~~ขนาด L ใช้ OB อย่างเดียวพอไหม หรือต้องใช้ TT~~ | ✅ ตอบแล้ว: ไม่ต้องใช้ TT (metrics ใช้ SS + OB) |
-| ส่งข้อมูลผ่าน Collector ตัวเดียวกัน หรือส่งตรงเข้าแต่ละ DB | Phase 3 |
+| ~~ส่งข้อมูลผ่าน Collector ตัวเดียวกัน หรือส่งตรงเข้าแต่ละ DB~~ | ✅ ตอบแล้ว: ส่งตรงเข้า bulk API ของแต่ละ DB (หัวข้อ Phase 3) |
 | ทดสอบกลุ่ม 2 (ชุด Grafana / Victoria) ด้วยไหม | หลังกลุ่ม 1 เสร็จ ถ้ามีเวลา |
 | ต้องแจ้งพี่เลี้ยงเรื่อง license ไหม | CC BY 4.0 ใช้ได้ แค่ต้องอ้างอิง (ต่างจาก Amazon ที่ไม่ระบุ license) |
 

@@ -1,4 +1,4 @@
-# Build a scoreboard from each DB's latest run -> results\scoreboard_<size>.md
+# Build the round-2 scoreboard from each DB's latest run -> results\scoreboard_r2_<size>.md
 # Example:  .\run\compare.ps1          (every size)
 #           .\run\compare.ps1 -Size M
 param([ValidateSet('S', 'M', 'L')][string]$Size = '')

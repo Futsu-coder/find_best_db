@@ -1,163 +1,172 @@
-import collections
-import os
-import time
+"""OpenSearch: REST API (port 9200), one index per kind, 1 shard / 0 replicas (single node).
 
-import numpy as np
-import pyarrow.compute as pc
-from opensearchpy import OpenSearch, helpers
+- ts / end_ts / duration stay long (nanoseconds); minute buckets = histogram with interval 6e10
+- body is a `text` field with a simple word analyzer (split on non-letters/digits, lower-case); other strings are `keyword`
+- ingest: _bulk, a data file is split into requests of BULK_ROWS rows (one 200k-row request is too big for the heap);
+  refresh is turned off during T1 and turned back on (1s) afterwards
+- T13: _delete_by_query on a ts range
+"""
+import http.client
+import json
 
-from .. import config
 from .base import Adapter
 
-HOST = os.environ.get("OS_HOST", "opensearch")
-ISO = "%Y-%m-%dT%H:%M:%S"
+# _delete_by_query answers with one TASK_RESOURCE_USAGE header line per internal batch (hundreds on big deletes);
+# Python's http.client refuses more than 100 header lines by default.
+http.client._MAXHEADERS = max(http.client._MAXHEADERS, 1_000_000)
 
-BASE_SETTINGS = {"number_of_shards": 1, "number_of_replicas": 0, "refresh_interval": "-1"}
+BULK_ROWS = 20_000
+# A word = letters/digits, split on everything else, lower-cased (the same rule as the T4 answers and ClickHouse hasToken).
+# The standard analyzer would keep e.g. "javax.net.ssl" as one word.
+ANALYSIS = {"tokenizer": {"words": {"type": "pattern", "pattern": "[^A-Za-z0-9]+"}},
+            "analyzer": {"words": {"type": "custom", "tokenizer": "words", "filter": ["lowercase"]}}}
+KW = {"type": "keyword"}
+LONG = {"type": "long"}
 MAPPINGS = {
-    "users": {"properties": {"id": {"type": "long"}, "name": {"type": "text"}, "country": {"type": "keyword"},
-                             "created_at": {"type": "date"}}},
-    "orders": {"properties": {"id": {"type": "long"}, "user_id": {"type": "long"}, "product_id": {"type": "long"},
-                              "quantity": {"type": "integer"}, "amount": {"type": "double"},
-                              "status": {"type": "keyword"}, "created_at": {"type": "date"}}},
-    "products": {"properties": {
-        "id": {"type": "long"}, "name": {"type": "text"}, "category": {"type": "keyword"},
-        "price": {"type": "double"}, "description": {"type": "text"},
-        "embedding": {"type": "knn_vector", "dimension": config.EMBED_DIM,
-                      "method": {"name": "hnsw", "space_type": "cosinesimil", "engine": "lucene"}}}},
+    "logs": {"ts": LONG, "system": KW, "service": KW, "severity_text": KW, "severity_number": {"type": "short"},
+             "body": {"type": "text", "analyzer": "words"}, "level_source": KW, "case_id": KW},
+    "spans": {"ts": LONG, "end_ts": LONG, "duration": LONG, "trace_id": KW, "span_id": KW, "parent_span_id": KW,
+              "system": KW, "service": KW, "name": KW, "status": KW, "rpc_method": KW, "grpc_code": {"type": "integer"},
+              "case_id": KW},
+    "metrics": {"ts": LONG, "system": KW, "service": KW, "metric": KW, "value": {"type": "double"}, "case_id": KW},
 }
 
 
 class OpenSearchAdapter(Adapter):
     name = "opensearch"
-    supports = {"E3", "A1", "E1", "B1", "B2", "B3", "C1", "C2", "A2", "A3", "D1", "D2"}
-    partial = {"B3", "A2", "A3"}
-    notes = {"A1": "parallel_bulk 4 threads, refresh_interval=-1 while loading",
-             "B3": "aggregations; q3 uses cardinality (approximate, not exact)",
-             "B4": "OpenSearch has no JOIN",
-             "C1": "match query (BM25)", "C2": "k-NN HNSW (Lucene engine, cosine)",
-             "A2": "index one document at a time (refresh=false)"}
-    durability = "default (translog durability=request, fsync on every request)"
-    index_notes = "single shard, 0 replicas; keyword status, date created_at, text description, knn_vector HNSW"
+    base_url = "http://opensearch:9200"
+    supports = {"T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T12", "T13"}
+    notes = {"T4": "match query on a text field (pattern tokenizer [^A-Za-z0-9]+ + lowercase)",
+             "T13": "_delete_by_query (deletes documents one by one, space is freed later by merges)"}
+    index_notes = ("1 index per kind, 1 shard / 0 replicas; body = text (word analyzer), other strings = keyword, "
+                   "ts/duration = long; refresh off during T1")
+    durability = "default translog (fsync per request)"
 
-    def _client(self):
-        return OpenSearch(hosts=[{"host": HOST, "port": 9200}], use_ssl=False, timeout=600, pool_maxsize=64)
+    def default_headers(self):
+        return {"Content-Type": "application/json"}
+
+    def req(self, method, path, body=None, **kw):
+        data = json.dumps(body) if isinstance(body, (dict, list)) else body
+        r = self.check(self.http.request(method, self.base_url + path, data=data, **kw))
+        return r.json() if r.content else None
 
     def ping(self):
-        c = self._client()
-        h = c.cluster.health(request_timeout=2)
+        h = self.req("GET", "/_cluster/health")
         if h["status"] not in ("green", "yellow"):
-            raise RuntimeError(h["status"])
-
-    def setup(self):
-        self.client = self._client()
+            raise RuntimeError(f"cluster {h['status']}")
 
     def server_version(self):
-        return "OpenSearch " + self.client.info()["version"]["number"]
+        return self.req("GET", "/")["version"]["number"]
 
-    def new_handle(self):
-        return self.client  # the client is thread-safe and has its own connection pool
+    def setup(self):
+        for kind, props in MAPPINGS.items():
+            self.http.delete(f"{self.base_url}/{kind}")
+            self.req("PUT", f"/{kind}", {"settings": {"number_of_shards": 1, "number_of_replicas": 0,
+                                                      "refresh_interval": "1s", "analysis": ANALYSIS},
+                                         "mappings": {"dynamic": "strict", "properties": props}})
 
-    def close_handle(self, h):
-        pass
+    # ---------- ingest ----------
+    def begin_ingest(self):
+        for kind in MAPPINGS:
+            self.req("PUT", f"/{kind}/_settings", {"index": {"refresh_interval": "-1"}})
 
-    # ---------- A1 ----------
-    def _actions(self, table):
-        if table == "products":
-            for b in self.batches(table, batch_size=2000):
-                d = b.to_pydict()
-                emb = np.asarray(b.column("embedding").flatten().to_numpy(zero_copy_only=False),
-                                 dtype=np.float32).reshape(-1, config.EMBED_DIM)
-                for i in range(len(d["id"])):
-                    yield {"_index": table, "_id": d["id"][i],
-                           "_source": {"id": d["id"][i], "name": d["name"][i], "category": d["category"][i],
-                                       "price": d["price"][i], "description": d["description"][i],
-                                       "embedding": emb[i].tolist()}}
-        else:
-            for b in self.batches(table, batch_size=50_000):
-                d = b.to_pydict()
-                d["created_at"] = pc.strftime(b.column("created_at"), format=ISO).to_pylist()
-                keys = list(d.keys())
-                for vals in zip(*[d[k] for k in keys]):
-                    doc = dict(zip(keys, vals))
-                    yield {"_index": table, "_id": doc["id"], "_source": doc}
+    def ingest_file(self, kind, rel):
+        lines = self.read_lines(rel)
+        for i in range(0, len(lines), BULK_ROWS):
+            body = b"".join(b'{"index":{}}\n' + ln + b"\n" for ln in lines[i:i + BULK_ROWS])
+            r = self.req("POST", f"/{kind}/_bulk", body, headers={"Content-Type": "application/x-ndjson"})
+            if r.get("errors"):
+                first = next((it["index"]["error"] for it in r["items"] if "error" in it["index"]), None)
+                raise RuntimeError(f"bulk errors in {rel}: {json.dumps(first)[:400]}")
 
-    def load(self):
-        c = self.client
-        for t in ("users", "orders", "products"):
-            if c.indices.exists(index=t):
-                c.indices.delete(index=t)
-            settings = dict(BASE_SETTINGS)
-            if t == "products":
-                settings["knn"] = True
-            c.indices.create(index=t, body={"settings": {"index": settings}, "mappings": MAPPINGS[t]})
-        t0 = time.perf_counter()
-        for t in ("users", "orders", "products"):
-            chunk = 500 if t == "products" else 5000
-            collections.deque(helpers.parallel_bulk(c, self._actions(t), thread_count=4, chunk_size=chunk,
-                                                    raise_on_error=True, request_timeout=600), maxlen=0)
-        load_s = time.perf_counter() - t0
-        t0 = time.perf_counter()
-        for t in ("users", "orders", "products"):
-            c.indices.put_settings(index=t, body={"index": {"refresh_interval": "1s"}})
-            c.indices.refresh(index=t)
-        index_s = time.perf_counter() - t0
-        return {"rows": self.total_rows(), "load_s": load_s, "index_s": index_s}
+    def finish_ingest(self):
+        for kind in MAPPINGS:
+            self.req("PUT", f"/{kind}/_settings", {"index": {"refresh_interval": "1s"}})
+        self.req("POST", "/_refresh")
+
+    def count(self, kind):
+        self.req("POST", f"/{kind}/_refresh")
+        return self.req("GET", f"/{kind}/_count")["count"]
 
     def prepare_storage(self):
-        self.client.indices.flush(index="users,orders,products")
+        self.req("POST", "/_flush")
 
-    # ---------- reads ----------
-    def point(self, h, id_):
-        return h.get(index="orders", id=id_)
+    def storage_detail(self):
+        st = self.req("GET", "/_stats/store")["indices"]
+        return {k: v["primaries"]["store"]["size_in_bytes"] for k, v in st.items() if k in MAPPINGS}
 
-    def b2(self, h, p):
-        r = h.search(index="orders", body={
-            "size": 0, "track_total_hits": True,
-            "query": {"bool": {"filter": [
-                {"term": {"status": p["status"]}},
-                {"range": {"created_at": {"gte": p["start"].replace(" ", "T"), "lt": p["end"].replace(" ", "T")}}}]}},
-            "aggs": {"s": {"sum": {"field": "amount"}}}})
-        return [(r["hits"]["total"]["value"], r["aggregations"]["s"]["value"])]
+    # ---------- questions ----------
+    @staticmethod
+    def _filter(**terms):
+        return [{"term": {k: v}} for k, v in terms.items()]
 
-    def b3(self, h, name):
-        if name == "q1_status":
-            r = h.search(index="orders", body={"size": 0, "aggs": {"g": {"terms": {"field": "status", "size": 10},
-                                                                         "aggs": {"s": {"sum": {"field": "amount"}}}}}})
-            return [(b["key"], b["doc_count"], b["s"]["value"]) for b in r["aggregations"]["g"]["buckets"]]
-        if name == "q2_month":
-            r = h.search(index="orders", body={"size": 0, "aggs": {"g": {
-                "date_histogram": {"field": "created_at", "calendar_interval": "month"},
-                "aggs": {"s": {"sum": {"field": "amount"}}}}}})
-            return [(b["key_as_string"][:7], b["s"]["value"]) for b in r["aggregations"]["g"]["buckets"]]
-        if name == "q3_distinct_users":
-            r = h.search(index="orders", body={"size": 0, "aggs": {
-                "u": {"cardinality": {"field": "user_id", "precision_threshold": 40000}}}})
-            return [(r["aggregations"]["u"]["value"],)]
-        if name == "q4_top_products":
-            r = h.search(index="orders", body={"size": 0, "aggs": {"g": {
-                "terms": {"field": "product_id", "size": 10, "order": {"s": "desc"}},
-                "aggs": {"s": {"sum": {"field": "amount"}}}}}})
-            return [(b["key"], b["s"]["value"]) for b in r["aggregations"]["g"]["buckets"]]
-        raise KeyError(name)
+    def _search(self, kind, body):
+        return self.req("POST", f"/{kind}/_search", body)
 
-    def fts(self, h, term):
-        r = h.search(index="products", body={"size": 10, "_source": False,
-                                             "query": {"multi_match": {"query": term, "fields": ["name", "description"]}}})
-        return [(int(x["_id"]),) for x in r["hits"]["hits"]]
+    def t3(self, p):
+        r = self._search("logs", {
+            "size": 100, "_source": ["ts"], "sort": [{"ts": "desc"}],
+            "query": {"bool": {"filter": self._filter(system=p["system"], service=p["service"])
+                               + [{"range": {"ts": {"gte": p["start"], "lt": p["end"]}}}]}}})
+        return [h["_source"]["ts"] for h in r["hits"]["hits"]]
 
-    def knn(self, h, vec, k):
-        r = h.search(index="products", body={"size": k, "_source": False,
-                                             "query": {"knn": {"embedding": {"vector": vec, "k": k}}}})
-        return [int(x["_id"]) for x in r["hits"]["hits"]]
+    def t4(self, term):
+        return self.req("POST", "/logs/_count", {"query": {"match": {"body": term}}})["count"]
 
-    # ---------- writes ----------
-    def insert(self, h, r):
-        doc = dict(r)
-        doc["created_at"] = r["created_at"].replace(" ", "T")
-        h.index(index="orders", id=r["id"], body=doc)
+    def t5(self, p):
+        r = self._search("logs", {
+            "size": 0, "query": {"bool": {"filter": self._filter(system=p["system"]) + [
+                {"range": {"severity_number": {"gte": 17}}}, {"range": {"ts": {"gte": p["start"], "lt": p["end"]}}}]}},
+            "aggs": {"m": {"histogram": {"field": "ts", "interval": 60_000_000_000, "min_doc_count": 1}}}})
+        return [[int(b["key"]), b["doc_count"]] for b in r["aggregations"]["m"]["buckets"]]
 
-    def update(self, h, id_):
-        h.update(index="orders", id=id_, body={"doc": {"status": "cancelled"}})
+    def t6(self, trace_id):
+        r = self._search("spans", {
+            "size": 10_000, "_source": ["span_id", "parent_span_id", "service", "name", "ts", "duration"],
+            "query": {"bool": {"filter": self._filter(trace_id=trace_id)}}})
+        return len(r["hits"]["hits"])
 
-    def delete(self, h, id_):
-        h.delete(index="orders", id=id_)
+    def t7(self, p):
+        r = self._search("spans", {
+            "size": 100, "_source": ["duration"], "sort": [{"duration": "desc"}],
+            "query": {"bool": {"filter": self._filter(system=p["system"], service=p["service"]) + [
+                {"range": {"ts": {"gte": p["start"], "lt": p["end"]}}},
+                {"range": {"duration": {"gt": p["min_duration"]}}}]}}})
+        return [h["_source"]["duration"] for h in r["hits"]["hits"]]
+
+    def t8(self, p):
+        r = self._search("metrics", {
+            "size": 0, "query": {"bool": {"filter": self._filter(system=p["system"], service=p["service"],
+                                                                 metric=p["metric"])
+                                          + [{"range": {"ts": {"gte": p["start"], "lt": p["end"]}}}]}},
+            "aggs": {"m": {"histogram": {"field": "ts", "interval": 60_000_000_000, "min_doc_count": 1},
+                           "aggs": {"v": {"avg": {"field": "value"}}}}}})
+        return [[int(b["key"]), b["v"]["value"]] for b in r["aggregations"]["m"]["buckets"]]
+
+    def t9(self, p):
+        out, after = [], None
+        while True:
+            comp = {"size": 2000, "sources": [{"service": {"terms": {"field": "service"}}},
+                                              {"metric": {"terms": {"field": "metric"}}}]}
+            if after:
+                comp["after"] = after
+            r = self._search("metrics", {
+                "size": 0, "query": {"bool": {"filter": self._filter(system=p["system"])
+                                              + [{"range": {"ts": {"gte": p["start"], "lt": p["end"]}}}]}},
+                "aggs": {"s": {"composite": comp, "aggs": {"avg": {"avg": {"field": "value"}},
+                                                           "max": {"max": {"field": "value"}}}}}})
+            agg = r["aggregations"]["s"]
+            out += [[b["key"]["service"], b["key"]["metric"], b["avg"]["value"], b["max"]["value"]]
+                    for b in agg["buckets"]]
+            after = agg.get("after_key")
+            if not agg["buckets"] or not after:
+                break
+        return sorted(out, key=lambda x: (x[0], x[1]))
+
+    # ---------- T13 ----------
+    def delete_before(self, cutoffs):
+        for kind, cut in cutoffs.items():
+            if cut is None:
+                continue
+            self.req("POST", f"/{kind}/_delete_by_query?refresh=true&conflicts=proceed&slices=auto",
+                     {"query": {"range": {"ts": {"lt": cut}}}}, timeout=3600)

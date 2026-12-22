@@ -169,9 +169,9 @@ class Writer:
 
 
 def convert_system(key: str, base_s: int, out_dir: Path, max_cases: int | None,
-                   max_rows: int | None) -> dict:
+                   max_rows: int | None, raw: Path = RAW) -> dict:
     folder, system = SYSTEMS[key]
-    sys_dir = RAW / folder
+    sys_dir = raw / folder
     if not sys_dir.is_dir():
         raise SystemExit(f"ไม่พบโฟลเดอร์ {sys_dir}")
     cases = list_cases(sys_dir)
@@ -337,6 +337,7 @@ def main(argv: list[str] | None = None) -> None:
                     help="ระบบที่จะแปลง (ใส่ซ้ำได้ เช่น --system ss --system ob)")
     ap.add_argument("--out", default=str(ROOT / "data" / "telemetry" / "converted"),
                     help="โฟลเดอร์ผลลัพธ์")
+    ap.add_argument("--raw", default=str(RAW), help="โฟลเดอร์ที่แตก RCAEval ไว้ (มี RE2-SS/ RE2-OB/ ข้างใน)")
     ap.add_argument("--base", default=DEFAULT_BASE,
                     help=f"เวลาเริ่มของเส้นเวลาใหม่ (UTC) ค่าเริ่มต้น {DEFAULT_BASE}")
     ap.add_argument("--max-cases", type=int, default=None, help="แปลงแค่ N เคสแรก (ไว้ทดสอบ)")
@@ -347,7 +348,7 @@ def main(argv: list[str] | None = None) -> None:
     base_s = parse_base(args.base)
     out = Path(args.out)
     for key in dict.fromkeys(args.system):        # ตัดค่าซ้ำ คงลำดับ
-        m = convert_system(key, base_s, out, args.max_cases, args.max_rows)
+        m = convert_system(key, base_s, out, args.max_cases, args.max_rows, Path(args.raw))
         print(json.dumps({k: m[k] for k in ("system", "cases", "seconds", "totals")},
                          ensure_ascii=False))
 

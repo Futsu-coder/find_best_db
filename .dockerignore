@@ -1,7 +1,10 @@
 # Keep the bench image build small (the code is mounted at runtime anyway)
 data/
 results/
+tools/
+docs/
 *.md
+*.pdf
 run/
 **/__pycache__/
 .git/

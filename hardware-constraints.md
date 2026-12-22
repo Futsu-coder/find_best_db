@@ -1,6 +1,6 @@
 # สเปกเครื่องและข้อจำกัด (Hardware Constraints)
 
-> ส่วนหนึ่งของ [db-battle-plan.md](db-battle-plan.md)
+> ส่วนหนึ่งของ [docs/round1/db-battle-plan.md](docs/round1/db-battle-plan.md)
 > ตรวจสเปกเมื่อ: 2026-12-20
 
 ---

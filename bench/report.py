@@ -1,7 +1,7 @@
-"""Builds the result files.
+"""Builds the result files for round 2.
 
-summarize -> results/<run_id>/summary.md  (short, for reading later) + adds E2 to results.json
-compare   -> results/scoreboard_<size>.md (ranks every DB per round, using each DB's latest run)
+summarize -> results/<run_id>/summary.md  (short, for reading later) + adds T11 (peak memory) to results.json
+compare   -> results/scoreboard_r2_<size>.md (ranks every DB per round, using each DB's latest run)
 """
 import glob
 import json
@@ -14,22 +14,21 @@ from . import config
 
 # Main metric of each round: (key in summary, direction, unit)
 METRICS = {
-    "A1": ("rows_per_sec", "higher", "rows/s"),
-    "A2": ("ops_per_sec", "higher", "ops/s"),
-    "A3": ("ops_per_sec", "higher", "ops/s"),
-    "B1": ("p50_ms", "lower", "ms p50"),
-    "B2": ("total_median_ms", "lower", "ms total"),
-    "B3": ("total_median_ms", "lower", "ms total"),
-    "B4": ("total_median_ms", "lower", "ms total"),
-    "C1": ("median_of_medians_ms", "lower", "ms median"),
-    "C2": ("p50_ms", "lower", "ms p50"),
-    "D1": ("best_ops_per_sec", "higher", "ops/s"),
-    "D2": ("ops_per_sec", "higher", "ops/s"),
-    "E1": ("mb", "lower", "MB"),
-    "E2": ("peak_total_mb", "lower", "MB peak"),
-    "E3": ("seconds", "lower", "s"),
+    "T1": ("rows_per_sec", "higher", "rows/s"),
+    "T2": ("query_p95_ms", "lower", "ms p95 of T3 queries while ingesting"),
+    "T3": ("median_of_medians_ms", "lower", "ms median"),
+    "T4": ("median_of_medians_ms", "lower", "ms median"),
+    "T5": ("median_of_medians_ms", "lower", "ms median"),
+    "T6": ("p50_ms", "lower", "ms p50"),
+    "T7": ("median_of_medians_ms", "lower", "ms median"),
+    "T8": ("median_of_medians_ms", "lower", "ms median"),
+    "T9": ("median_of_medians_ms", "lower", "ms median"),
+    "T10": ("compression_ratio", "higher", "x (raw JSON / disk)"),
+    "T11": ("peak_total_mb", "lower", "MB peak"),
+    "T12": ("seconds", "lower", "s"),
+    "T13": ("seconds", "lower", "s until the rows are gone"),
 }
-ALL_ROUNDS = ["A1", "A2", "A3", "B1", "B2", "B3", "B4", "C1", "C2", "D1", "D2", "E1", "E2", "E3"]
+ALL_ROUNDS = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", "T13"]
 
 _UNITS = {"b": 1, "kib": 1024, "mib": 1024 ** 2, "gib": 1024 ** 3, "kb": 1000, "mb": 1000 ** 2, "gb": 1000 ** 3}
 
@@ -46,8 +45,8 @@ def _load(run_dir):
         return json.load(f)
 
 
-# ------------------------------------------------------------------ E2
-def compute_e2(run_dir, db_meta):
+# ------------------------------------------------------------------ T11 (from docker stats)
+def compute_t11(run_dir):
     path = os.path.join(run_dir, "docker_stats.jsonl")
     if not os.path.exists(path):
         return None
@@ -71,10 +70,8 @@ def compute_e2(run_dir, db_meta):
             cpu = float((st.get("CPUPerc") or "0%").rstrip("%") or 0)
             if mb is None:
                 continue
-            role = "bench" if st.get("Name", "").startswith("dbrunner") else "db"
             per[st.get("Name")].append((s.get("phase"), mb, cpu))
-            # embedded DBs: the DB lives in the bench container, so count bench; server DBs: count only DB containers
-            if db_meta.get("embedded") or role == "db":
+            if not st.get("Name", "").startswith("dbrunner"):   # count only the DB container, not the bench client
                 tot += mb
         totals.append((s.get("phase"), tot))
     out = {"containers": {}}
@@ -97,6 +94,8 @@ def compute_e2(run_dir, db_meta):
 def _fmt(v):
     if v is None:
         return "-"
+    if isinstance(v, bool):
+        return "yes" if v else "NO"
     if isinstance(v, float):
         if v < 1:
             return f"{v:.3f}"
@@ -106,48 +105,60 @@ def _fmt(v):
     return str(v)
 
 
+def _correct(s):
+    if "correct" not in s:
+        return ""
+    total = s.get("queries", s.get("ops"))
+    mark = "" if s.get("all_correct") else " ❌"
+    return f", correct {s['correct']}/{total}{mark}"
+
+
 def key_result(rid, r):
     s = r.get("summary") or {}
-    if rid == "A1":
-        return f"{_fmt(s.get('rows_per_sec'))} rows/s (load {_fmt(s.get('load_s'))}s + index {_fmt(s.get('index_s'))}s)"
-    if rid in ("A2", "B1"):
+    if rid == "T1":
+        per = ", ".join(f"{k} {_fmt(s.get(f'{k}_rows_per_sec'))}" for k in config.KINDS if s.get(f"{k}_rows_per_sec"))
+        return (f"{_fmt(s.get('rows_per_sec'))} rows/s overall ({_fmt(s.get('rows'))} rows in {_fmt(s.get('total_s'))}s, "
+                f"finish {_fmt(s.get('finish_s'))}s; {per}){'' if s.get('counts_ok') else ' ❌ row count mismatch'}")
+    if rid == "T2":
+        alone = f" (T3 alone: median {_fmt(s.get('t3_alone_median_ms'))} ms)" if s.get("t3_alone_median_ms") else ""
+        return (f"queries p50 {_fmt(s.get('query_p50_ms'))} / p95 {_fmt(s.get('query_p95_ms'))} ms over {s.get('queries')} "
+                f"queries{alone}; ingest {_fmt(s.get('ingest_rows_per_sec'))} rows/s"
+                f"{'' if s.get('counts_ok') else ' ❌ row count mismatch'}")
+    if rid == "T4":
+        return (f"median {_fmt(s.get('median_of_medians_ms'))} ms/query, accuracy {_fmt(s.get('accuracy'))}"
+                f"{_correct(s)}")
+    if rid in ("T3", "T5", "T7", "T8", "T9"):
+        return (f"median {_fmt(s.get('median_of_medians_ms'))} ms/query, total {_fmt(s.get('total_median_ms'))} ms "
+                f"over {s.get('queries')} queries{_correct(s)}")
+    if rid == "T6":
         extra = f", stopped by time budget at {s.get('ops')}/{s.get('planned')}" if s.get("stopped_by_budget") else ""
         err = f", errors {s.get('errors')}" if s.get("errors") else ""
-        return f"{_fmt(s.get('ops_per_sec'))} ops/s, p50 {_fmt(s.get('p50_ms'))} ms, p99 {_fmt(s.get('p99_ms'))} ms{extra}{err}"
-    if rid == "A3":
-        return (f"update {_fmt(s.get('update_ops_per_sec'))} ops/s (p50 {_fmt(s.get('update_p50_ms'))} ms), "
-                f"delete {_fmt(s.get('delete_ops_per_sec'))} ops/s (p50 {_fmt(s.get('delete_p50_ms'))} ms)")
-    if rid in ("B2", "B3", "B4"):
-        return f"total {_fmt(s.get('total_median_ms'))} ms over {s.get('queries')} queries (median per query {_fmt(s.get('median_of_medians_ms'))} ms)"
-    if rid == "C1":
-        return f"median {_fmt(s.get('median_of_medians_ms'))} ms/query, avg hits {s.get('avg_hits_top10')}/10"
-    if rid == "C2":
-        return f"p50 {_fmt(s.get('p50_ms'))} ms, p95 {_fmt(s.get('p95_ms'))} ms, recall@10 {s.get('recall_at_10')}"
-    if rid == "D1":
-        return (f"best {_fmt(s.get('best_ops_per_sec'))} ops/s @ {s.get('best_threads')} threads; "
-                f"@max threads {_fmt(s.get('ops_per_sec_max_threads'))} ops/s, p95 {_fmt(s.get('p95_ms_max_threads'))} ms, errors {s.get('errors')}")
-    if rid == "D2":
-        return f"{_fmt(s.get('ops_per_sec'))} ops/s, p95 {_fmt(s.get('p95_ms'))} ms, errors {s.get('errors')} ({s.get('seconds')}s)"
-    if rid == "E1":
-        return f"{_fmt(s.get('mb'))} MB"
-    if rid == "E2":
+        return f"p50 {_fmt(s.get('p50_ms'))} ms, p95 {_fmt(s.get('p95_ms'))} ms{_correct(s)}{extra}{err}"
+    if rid == "T10":
+        return (f"{_fmt(s.get('mb'))} MB on disk for {_fmt(s.get('raw_json_mb'))} MB raw JSON "
+                f"-> ratio {_fmt(s.get('compression_ratio'))}x")
+    if rid == "T11":
         return f"idle {_fmt(s.get('idle_total_mb'))} MB, peak {_fmt(s.get('peak_total_mb'))} MB (during {s.get('peak_phase')})"
-    if rid == "E3":
+    if rid == "T12":
         return f"{_fmt(s.get('seconds'))} s"
+    if rid == "T13":
+        return (f"{_fmt(s.get('seconds'))} s until the rows were gone (command {_fmt(s.get('command_s'))} s), "
+                f"deleted {_fmt(s.get('deleted_rows'))} rows{'' if s.get('all_correct') else ' ❌ wrong rows left'}")
     return json.dumps(s)[:150]
 
 
 def write_summary(run_dir):
     res = _load(run_dir)
     meta = res["meta"]
-    e2 = compute_e2(run_dir, meta)
-    a1 = res["rounds"].get("A1")
-    if e2 and a1 is not None and a1["status"] != "ok":
-        res["rounds"]["E2"] = {"name": "Memory Usage", "status": "skipped",
-                               "note": "skipped because A1 (data load) failed"}
-    elif e2:
-        res["rounds"]["E2"] = {"name": "Memory Usage", "status": "ok", "summary": e2}
-    if e2:
+    t11 = compute_t11(run_dir)
+    t1 = res["rounds"].get("T1")
+    if t11 and t1 is not None and t1["status"] != "ok":
+        res["rounds"]["T11"] = {"name": config.ROUND_NAMES["T11"], "status": "skipped",
+                                "note": "skipped because T1 (bulk ingest) failed"}
+    elif t11:
+        res["rounds"]["T11"] = {"name": config.ROUND_NAMES["T11"], "status": "ok", "summary": t11,
+                                "note": "highest memory of the DB container seen in docker stats (sampled every ~0.5 s)"}
+    if t11:
         with open(os.path.join(run_dir, "results.json"), "w", encoding="utf-8") as f:
             json.dump(res, f, indent=2, ensure_ascii=False)
 
@@ -155,34 +166,32 @@ def write_summary(run_dir):
     lines = [f"# {meta['db']} / {meta['size']} - {meta['run_id']}"
              + ("  (QUICK MODE - system test only, not real results)" if meta.get("quick") else ""), "",
              f"- version: {meta.get('server_version')}",
-             f"- dataset: {ds.get('counts')} products={ds.get('products_source')}"
-             + (" (FAKE embeddings)" if ds.get("fake_embeddings") else ""),
+             f"- dataset: {ds.get('counts')}" + (f" - SHORT: {ds.get('short')}" if ds.get("short") else ""),
              f"- durability: {meta.get('durability')}",
              f"- limits: {meta.get('limits', '4 CPU / 6 GB per container')}",
-             f"- indexes: {meta.get('indexes')}",
+             f"- schema / indexes: {meta.get('indexes')}",
              f"- time: {meta.get('started')} -> {meta.get('finished', 'NOT FINISHED')}", "",
              "| round | status | result |", "|---|---|---|"]
     for rid in ALL_ROUNDS:
         r = res["rounds"].get(rid)
         if not r:
-            lines.append(f"| {rid} | not run | |")
+            lines.append(f"| {rid} {config.ROUND_NAMES.get(rid, '')} | not run | |")
             continue
         st = r["status"] + (" ⚠️" if r.get("partial") else "")
-        txt = key_result(rid, r) if r["status"] == "ok" else (r.get("note") or "")[:200].replace("\n", " ").replace("|", "/")
+        txt = key_result(rid, r) if r["status"] == "ok" else (r.get("note") or "")[:200]
         if r["status"] == "ok" and r.get("note"):
             txt += f" _({r['note']})_"
+        txt = txt.replace("\n", " ").replace("|", "/")
         lines.append(f"| {rid} {config.ROUND_NAMES.get(rid, '')} | {st} | {txt} |")
 
-    # Short fingerprint of each query result, to check whether every DB returns the same answer
-    fp = []
-    for rid in ("B2", "B3", "B4"):
+    wrong = []
+    for rid in ("T3", "T4", "T5", "T7", "T8", "T9"):
         r = res["rounds"].get(rid)
-        if r and r.get("details"):
-            parts = [f"{k}={(v.get('result') or {}).get('hash') or (v.get('result') or {}).get('value')}"
-                     for k, v in r["details"].items()]
-            fp.append(f"- {rid}: " + ", ".join(parts))
-    if fp:
-        lines += ["", "Result check (hash should match across DBs):"] + fp
+        for k, d in ((r or {}).get("details") or {}).items():
+            if isinstance(d, dict) and d.get("correct") is False:
+                wrong.append(f"- {rid} {k}: got {d.get('got', '')[:120]} / want {d.get('want', '')[:120]}")
+    if wrong:
+        lines += ["", "Answers that did not match (first 20):"] + wrong[:20]
     errs = [f"- {rid}: {(r.get('note') or '')[:400]}" for rid, r in res["rounds"].items() if r["status"] == "error"]
     if errs:
         lines += ["", "Errors:"] + errs
@@ -201,9 +210,9 @@ def compare(size=None):
         except (OSError, json.JSONDecodeError):
             continue
         m = r.get("meta", {})
-        if not m.get("finished") or m.get("quick") or (size and m.get("size") != size):
+        if m.get("round") != 2:            # round-1 results live in the same folder
             continue
-        if str(m.get("run_id", "")).startswith("baseline_"):  # machine check, not a competition run
+        if not m.get("finished") or m.get("quick") or (size and m.get("size") != size):
             continue
         runs.setdefault((m["size"], m["db"]), []).append(r)
     written = []
@@ -213,56 +222,63 @@ def compare(size=None):
         for (s, db), lst in runs.items():
             if s != sz:
                 continue
-            merged = {"rounds": {}, "runs": []}
-            for r in sorted(lst, key=lambda x: (x["meta"].get("started") or "", x["meta"]["run_id"])):  # UTC time, not the id (ids can carry a Thai-calendar year)
+            merged = {"rounds": {}, "runs": [], "versions": set()}
+            for r in sorted(lst, key=lambda x: (x["meta"].get("started") or "", x["meta"]["run_id"])):
                 merged["runs"].append(r["meta"]["run_id"])
                 merged["rounds"].update(r["rounds"])
-            dbs[db] = merged
+                merged["versions"].add(str(r["meta"].get("server_version")))
             merged["limits"] = {r["meta"].get("limits", "4 CPU / 6 GB per container") for r in lst}
+            dbs[db] = merged
         all_limits = sorted(set().union(*(d["limits"] for d in dbs.values())))
-        lines = [f"# Scoreboard - size {sz}", "",
-                 f"Resource limits: {' | '.join(all_limits)}", ""]
+        lines = [f"# Scoreboard round 2 (telemetry) - size {sz}", "",
+                 f"Resource limits: {' | '.join(all_limits)}", "",
+                 "| db | version | runs |", "|---|---|---|"]
+        lines += [f"| {db} | {', '.join(sorted(d['versions']))} | {', '.join(d['runs'])} |" for db, d in sorted(dbs.items())]
+        lines.append("")
         if len(all_limits) > 1:
             lines += ["⚠️ The runs used different resource limits - this is not a fair comparison. Rerun the DBs so every one uses the same limit:", ""]
             lines += [f"- {db}: {' | '.join(sorted(d['limits']))}" for db, d in sorted(dbs.items())]
             lines.append("")
-        lines += [
-                 "Each round uses the DB's newest finished result for that round. ⚠️ = entered, but not its strength / needs an extension / different dataset.",
-                 "Points: 1st place = number of entrants in that round, then down by 1. Not supported = 0.", ""]
+        lines += ["Each round uses the DB's newest finished result for that round. ⚠️ = entered with a workaround. "
+                  "❌ = some answers were wrong (the time is shown but it is not a fair win).",
+                  "Points: 1st place = number of entrants in that round, then down by 1. Wrong answers or not supported = 0.", ""]
         points = defaultdict(int)
         wins = defaultdict(list)
         for rid in ALL_ROUNDS:
             key, direction, unit = METRICS[rid]
-            entries = []
+            entries, wrong = [], []
             for db, r in dbs.items():
                 rr = r["rounds"].get(rid)
-                if rr and rr["status"] == "ok" and (rr.get("summary") or {}).get(key) is not None:
-                    entries.append((db, rr["summary"][key], rr.get("partial", False)))
+                if not (rr and rr["status"] == "ok" and (rr.get("summary") or {}).get(key) is not None):
+                    continue
+                s = rr["summary"]
+                bad = s.get("all_correct") is False or s.get("counts_ok") is False
+                (wrong if bad and rid != "T4" else entries).append((db, s[key], rr.get("partial", False), s))
             entries.sort(key=lambda e: e[1], reverse=(direction == "higher"))
             lines.append(f"## {rid} {config.ROUND_NAMES[rid]} ({unit}, {'higher' if direction == 'higher' else 'lower'} is better)")
-            if not entries:
+            if not entries and not wrong:
                 lines += ["(no results)", ""]
                 continue
             lines += ["| rank | db | value | points |", "|---|---|---|---|"]
             n = len(entries)
-            for i, (db, v, partial) in enumerate(entries):
+            for i, (db, v, partial, s) in enumerate(entries):
                 pts = n - i
                 points[db] += pts
                 if i == 0:
                     wins[db].append(rid)
-                extra = ""
-                if rid == "C2":
-                    extra = f" (recall {dbs[db]['rounds']['C2']['summary'].get('recall_at_10')})"
+                extra = f" (accuracy {_fmt(s.get('accuracy'))})" if rid == "T4" else ""
                 lines.append(f"| {i + 1} | {db}{' ⚠️' if partial else ''} | {_fmt(v)}{extra} | {pts} |")
-            missing = [db for db in dbs if db not in {e[0] for e in entries}]
+            for db, v, partial, s in wrong:
+                lines.append(f"| - | {db}{' ⚠️' if partial else ''} ❌ | {_fmt(v)} | 0 |")
+            missing = [db for db in dbs if db not in {e[0] for e in entries + wrong}]
             if missing:
                 lines.append(f"\nnot supported / no result: {', '.join(missing)}")
             lines.append("")
         lines += ["## Total points and strengths", "", "| db | total points | 1st place in |", "|---|---|---|"]
         for db in sorted(dbs, key=lambda d: -points[d]):
             lines.append(f"| {db} | {points[db]} | {', '.join(wins[db]) or '-'} |")
-        lines += ["", "Note: total points favor DBs that enter many rounds. Use \"1st place in\" to judge strengths, not just the total."]
-        out = os.path.join(config.RESULTS_DIR, f"scoreboard_{sz}.md")
+        lines += ["", "Note: use \"1st place in\" and the per-round tables to judge strengths, not just the total."]
+        out = os.path.join(config.RESULTS_DIR, f"scoreboard_r2_{sz}.md")   # round 1 keeps scoreboard_<size>.md
         with open(out, "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
         written.append(out)

@@ -1,47 +1,68 @@
-"""Shared interface for every DB.
+"""Shared interface for every DB in round 2 (telemetry).
 
-Each adapter declares `supports` (the rounds it enters) and implements only those methods.
-`handle` = one connection/client per thread (from new_handle()), so the concurrency rounds work.
+Every DB gets the same flat rows (see bench/prepare.py) and answers the same questions.
+All network calls use `requests`; one Session per thread (thread-local), so the parallel rounds (T1, T2) work.
+
+Times are Unix nanoseconds everywhere (ts, end_ts, duration). One minute = 60_000_000_000 ns.
 """
-import os
+import gzip
+import threading
 import time
 
-import pyarrow.parquet as pq
+import requests
+
+MIN = 60_000_000_000
 
 
 class Adapter:
     name = "base"
-    embedded = False                 # True = runs inside the bench container (SQLite, DuckDB)
-    supports = set()                 # rounds it enters, e.g. {"A1", "B1"}
-    partial = set()                  # rounds it enters but that are not its strength / need an extension (the plan's ⚠️)
-    notes = {}                       # extra note per round, e.g. {"C1": "uses FTS5"}
-    durability = ""                  # disk-write settings (for the report)
-    index_notes = ""                 # indexes created (for the report)
-    point_key = "order_point_ids"    # id set used by B1/D1/D2
-    update_key = "order_update_ids"
-    delete_key = "order_delete_ids"
-    b3_names = ["q1_status", "q2_month", "q3_distinct_users", "q4_top_products"]
-    b4_names = ["j1_country", "j2_category", "j3_top_users_in_category"]
+    supports = set()                 # rounds it enters
+    partial = set()                  # rounds it enters, but with a workaround (the plan's ⚠️)
+    notes = {}                       # extra note per round
+    index_notes = ""                 # schema / indexes (for the report)
+    durability = ""                  # write settings (for the report)
+    base_url = ""
 
-    def __init__(self, size, workdir, queries):
+    def __init__(self, size, workdir, queries, meta):
         self.size = size
         self.workdir = workdir
         self.q = queries
-        self.counts = queries["counts"]
+        self.meta = meta
+        self._tls = threading.local()
+
+    # ---------- HTTP helpers ----------
+    @property
+    def http(self):
+        s = getattr(self._tls, "s", None)
+        if s is None:
+            s = self._tls.s = requests.Session()
+            s.headers.update(self.default_headers())
+        return s
+
+    def default_headers(self):
+        return {}
+
+    def check(self, r):
+        if r.status_code >= 300:
+            raise RuntimeError(f"HTTP {r.status_code}: {r.text[:500]}")
+        return r
 
     # ---------- files ----------
-    def path(self, table):
-        return os.path.join(self.workdir, f"{table}.parquet")
+    def path(self, rel):
+        import os
+        return os.path.join(self.workdir, rel)
 
-    def batches(self, table, batch_size=100_000, columns=None):
-        return pq.ParquetFile(self.path(table)).iter_batches(batch_size=batch_size, columns=columns)
+    def read_gz(self, rel):
+        with open(self.path(rel), "rb") as f:
+            return f.read()
 
-    def total_rows(self, tables=("users", "products", "orders")):
-        return sum(self.counts[t] for t in tables)
+    def read_lines(self, rel):
+        """Rows of one data file as a list of JSON lines (bytes, without the newline)."""
+        with gzip.open(self.path(rel), "rb") as f:
+            return [ln for ln in f.read().split(b"\n") if ln]
 
     # ---------- lifecycle ----------
     def wait_ready(self, timeout=600):
-        """Server DBs: keep trying to connect until a simple query succeeds."""
         deadline = time.time() + timeout
         last = None
         while time.time() < deadline:
@@ -54,81 +75,75 @@ class Adapter:
         raise TimeoutError(f"{self.name} not ready after {timeout}s: {last!r}")
 
     def ping(self):
+        """A simple query that succeeds only when the DB can answer (T12 stops here)."""
         raise NotImplementedError
 
     def setup(self):
-        """Prepare the connection after the DB is ready."""
-
-    def load(self):
-        """A1: load all data. Returns {"rows", "load_s", "index_s"}."""
-        raise NotImplementedError
-
-    def prepare_storage(self):
-        """Before measuring E1, e.g. checkpoint/flush."""
-
-    def storage_bytes(self):
-        """E1 for embedded DBs (server DBs are measured with du by the PowerShell script)."""
-        return None
-
-    def cold_open(self):
-        """E3 for embedded DBs: close, reopen, run the first query. Returns seconds."""
-        raise NotImplementedError
+        """Create tables / indexes / pipelines (empty DB)."""
 
     def server_version(self):
         return None
 
-    def new_handle(self):
-        raise NotImplementedError
-
-    def close_handle(self, h):
-        try:
-            h.close()
-        except Exception:  # noqa: BLE001
-            pass
-
     def close(self):
         pass
 
-    # ---------- operations ----------
-    def point(self, h, id_):
+    # ---------- ingest ----------
+    def ingest_file(self, kind, rel):
+        """Send one data file (one bulk request or a few). Returns rows sent. Must be thread-safe."""
         raise NotImplementedError
 
-    def b2(self, h, p):
+    def begin_ingest(self):
+        """Before T1 (e.g. turn off refresh)."""
+
+    def finish_ingest(self):
+        """After T1: make every row searchable (refresh / flush). Timed as part of T1."""
+
+    def count(self, kind):
         raise NotImplementedError
 
-    def b3(self, h, name):
+    def prepare_storage(self):
+        """Before T10 (du): flush what is in memory to disk. Not timed."""
+
+    def storage_detail(self):
+        """Optional: data size as reported by the DB itself, {kind: bytes} (du of the volume is the main number)."""
+        return None
+
+    # ---------- questions (return values are compared with queries.json) ----------
+    def t3(self, p):
+        """Newest 100 logs of one service in a time window -> list of ts, newest first."""
         raise NotImplementedError
 
-    def b4(self, h, name):
+    def t4(self, term):
+        """Number of logs whose body contains the word (case-insensitive)."""
         raise NotImplementedError
 
-    def fts(self, h, term):
+    def t5(self, p):
+        """Error logs (severity_number >= 17) per minute of one system -> [[minute_ts, count], ...] by minute."""
         raise NotImplementedError
 
-    def knn(self, h, vec, k):
+    def t6(self, trace_id):
+        """Open a trace: fetch its spans -> number of spans."""
         raise NotImplementedError
 
-    def insert(self, h, row):
+    def t7(self, p):
+        """Slowest 100 spans of a service in a window, above min_duration -> list of duration, slowest first."""
         raise NotImplementedError
 
-    def update(self, h, id_):
+    def t8(self, p):
+        """Average per minute of one metric series -> [[minute_ts, avg], ...] by minute."""
         raise NotImplementedError
 
-    def delete(self, h, id_):
+    def t9(self, p):
+        """avg and max of every series of one system in a window -> [[service, metric, avg, max], ...] sorted."""
         raise NotImplementedError
 
-    # ---------- test data for the write rounds ----------
-    def make_insert_row(self, new_id):
-        """New orders row (A2/D2). Qdrant overrides this."""
-        return {
-            "id": new_id,
-            "user_id": (new_id % self.counts["users"]) + 1,
-            "product_id": (new_id % self.counts["products"]) + 1,
-            "quantity": 1 + new_id % 5,
-            "amount": round(10.0 + (new_id % 1000) / 10, 2),
-            "status": "pending",
-            "created_at": "2026-12-15 12:00:00",
-        }
+    def before_delete(self):
+        """Before T13, untimed (e.g. wait until rows written in T2 are on disk)."""
 
-    def insert_id_base(self):
-        return self.counts["orders"]
+    def delete_before(self, cutoffs):
+        """T13: delete rows with ts < cutoffs[kind] for each kind. Returns when the DB says it is done."""
+        raise NotImplementedError
+
+
+def minute(ts):
+    return ts // MIN * MIN

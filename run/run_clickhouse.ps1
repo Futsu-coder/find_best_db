@@ -1,7 +1,7 @@
-# Run every round for clickhouse, then save the results to results\clickhouse_<size>_<time>\summary.md
-# Example:  .\run\run_clickhouse.ps1 -Size S
-#           .\run\run_clickhouse.ps1 -Size M -Rounds "B1,B2"   (only some rounds)
-#           .\run\run_clickhouse.ps1 -Size S -Quick           (quick system test, not counted in the scoreboard)
+# Run every round of round 2 (T1-T13) for clickhouse, then save the results to results\clickhouse_<size>_<time>\summary.md
+# Example:  .\run\run_clickhouse.ps1 -Size S -Quick           (quick system test, not counted in the scoreboard)
+#           .\run\run_clickhouse.ps1 -Size M
+#           .\run\run_clickhouse.ps1 -Size M -Rounds "T3,T4"  (only some rounds; T1 is added automatically)
 param(
     [ValidateSet('S', 'M', 'L')][string]$Size = 'S',
     [string]$Rounds = '',

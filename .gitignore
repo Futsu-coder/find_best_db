@@ -1,4 +1,4 @@
-# --- Datasets (large; regenerate with run/generate_data.ps1, raw sources see dataset.md) ---
+# --- Datasets (large; round 2: run/prepare_data.ps1 + RCAEval download in roadmap-telemetry.md 3.6; round 1: tag round1) ---
 data/
 
 # --- Python ---

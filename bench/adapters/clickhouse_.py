@@ -1,132 +1,160 @@
-import os
-import threading
-import time
-from datetime import datetime
+"""ClickHouse: HTTP interface (port 8123), MergeTree tables with an OTel-style layout.
 
-import clickhouse_connect
-import pyarrow as pa
-
-from .. import config
+- ts stays Int64 nanoseconds (the same numbers every DB gets); CODEC(Delta, ZSTD) like the OTel exporter's DateTime64(9)
+- PARTITION BY hour so T13 can drop whole partitions
+- logs: token bloom filter on lower(body) for hasToken(); spans: bloom filter on trace_id
+- ingest: the gzip data file is sent as is (INSERT ... FORMAT JSONEachRow, Content-Encoding: gzip), no parsing in Python
+"""
 from .base import Adapter
 
-HOST = os.environ.get("CH_HOST", "clickhouse")
-
-SCHEMA = [
-    "DROP TABLE IF EXISTS users", "DROP TABLE IF EXISTS products", "DROP TABLE IF EXISTS orders",
-    """CREATE TABLE users(id Int64, name String, country LowCardinality(String), created_at DateTime)
-       ENGINE = MergeTree ORDER BY id""",
-    """CREATE TABLE products(id Int64, name String, category LowCardinality(String), price Float64,
-       description String, embedding Array(Float32)) ENGINE = MergeTree ORDER BY id""",
-    """CREATE TABLE orders(id Int64, user_id Int64, product_id Int64, quantity Int32, amount Float64,
-       status LowCardinality(String), created_at DateTime,
-       INDEX idx_created created_at TYPE minmax GRANULARITY 4,
-       INDEX idx_status status TYPE set(10) GRANULARITY 4) ENGINE = MergeTree ORDER BY id""",
-]
-COLS = ["id", "user_id", "product_id", "quantity", "amount", "status", "created_at"]
+HOUR = 3_600_000_000_000
+TABLES = {
+    "logs": """
+        CREATE TABLE logs (
+            ts Int64 CODEC(Delta, ZSTD(1)),
+            system LowCardinality(String),
+            service LowCardinality(String),
+            severity_text LowCardinality(String),
+            severity_number UInt8,
+            body String CODEC(ZSTD(1)),
+            level_source LowCardinality(Nullable(String)),
+            case_id LowCardinality(String),
+            INDEX idx_body lower(body) TYPE tokenbf_v1(32768, 3, 0) GRANULARITY 1
+        ) ENGINE = MergeTree
+        PARTITION BY intDiv(ts, 3600000000000)
+        ORDER BY (system, service, ts)""",
+    "spans": """
+        CREATE TABLE spans (
+            ts Int64 CODEC(Delta, ZSTD(1)),
+            end_ts Int64 CODEC(Delta, ZSTD(1)),
+            duration Int64 CODEC(ZSTD(1)),
+            trace_id String CODEC(ZSTD(1)),
+            span_id String CODEC(ZSTD(1)),
+            parent_span_id Nullable(String) CODEC(ZSTD(1)),
+            system LowCardinality(String),
+            service LowCardinality(String),
+            name LowCardinality(String),
+            status LowCardinality(String),
+            rpc_method LowCardinality(Nullable(String)),
+            grpc_code Nullable(Int32),
+            case_id LowCardinality(String),
+            INDEX idx_trace trace_id TYPE bloom_filter(0.001) GRANULARITY 1,
+            INDEX idx_duration duration TYPE minmax GRANULARITY 1
+        ) ENGINE = MergeTree
+        PARTITION BY intDiv(ts, 3600000000000)
+        ORDER BY (system, service, ts)""",
+    "metrics": """
+        CREATE TABLE metrics (
+            ts Int64 CODEC(Delta, ZSTD(1)),
+            system LowCardinality(String),
+            service LowCardinality(String),
+            metric LowCardinality(String),
+            value Float64 CODEC(ZSTD(1)),
+            case_id LowCardinality(String)
+        ) ENGINE = MergeTree
+        PARTITION BY intDiv(ts, 3600000000000)
+        ORDER BY (system, service, metric, ts)""",
+}
 
 
 class ClickHouseAdapter(Adapter):
     name = "clickhouse"
-    supports = {"E3", "A1", "E1", "B1", "B2", "B3", "B4", "C1", "C2", "A2", "A3", "D1", "D2"}
-    partial = {"A2", "A3", "C1", "C2"}
-    notes = {"A1": "insert_arrow in batches of 100,000 rows",
-             "A2": "one INSERT per row (not ClickHouse's style - it prefers batches)",
-             "A3": "ALTER TABLE UPDATE (mutations_sync=1) + lightweight DELETE",
-             "C1": "hasToken() without a text index (scans the column)",
-             "C2": "cosineDistance() brute force (exact)"}
-    durability = "default (fsync_after_insert=0 - does not fsync after each insert)"
-    index_notes = "ORDER BY id, skip index minmax(created_at), set(status)"
+    base_url = "http://clickhouse:8123/"
+    supports = {"T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T12", "T13"}
+    notes = {"T4": "hasToken(lower(body), term) with a tokenbf_v1 skip index",
+             "T13": "ALTER TABLE ... DROP PARTITION (hourly partitions)"}
+    index_notes = ("MergeTree, PARTITION BY hour, ORDER BY (system, service[, metric], ts); "
+                   "tokenbf_v1 on lower(body); bloom_filter on trace_id; minmax on duration")
+    durability = "default (each INSERT is written to a new part on disk)"
 
-    def _client(self):
-        return clickhouse_connect.get_client(host=HOST, port=8123, username="bench", password="bench",
-                                             database="bench", connect_timeout=2, send_receive_timeout=600)
+    def _params(self, **extra):
+        p = {"user": "bench", "password": "bench", "database": "bench",
+             "output_format_json_quote_64bit_integers": "0", "default_format": "JSONCompact"}
+        p.update(extra)
+        return p
+
+    def sql(self, query, **params):
+        """Runs a query; {name:Type} placeholders are filled from params. Returns the rows (lists)."""
+        extra = {f"param_{k}": v for k, v in params.items()}
+        r = self.check(self.http.post(self.base_url, params=self._params(**extra), data=query.encode()))
+        if not r.content.strip():
+            return []
+        return r.json()["data"]
 
     def ping(self):
-        self._client().command("SELECT 1")
-
-    def setup(self):
-        self.client = self._client()
-        self._local = threading.local()
+        self.sql("SELECT 1")
 
     def server_version(self):
-        return "ClickHouse " + str(self.client.command("SELECT version()"))
+        return self.sql("SELECT version()")[0][0]
 
-    def new_handle(self):
-        return self._client()
+    def setup(self):
+        for kind, ddl in TABLES.items():
+            self.sql(f"DROP TABLE IF EXISTS {kind}")
+            self.sql(ddl)
 
-    def close(self):
-        self.client.close()
+    # ---------- ingest ----------
+    def ingest_file(self, kind, rel):
+        params = self._params(query=f"INSERT INTO {kind} FORMAT JSONEachRow",
+                              input_format_skip_unknown_fields="1")
+        self.check(self.http.post(self.base_url, params=params, data=self.read_gz(rel),
+                                  headers={"Content-Encoding": "gzip"}))
 
-    def load(self):
-        c = self.client
-        for s in SCHEMA:
-            c.command(s)
-        t = time.perf_counter()
-        for table in ("users", "orders"):
-            for b in self.batches(table):
-                c.insert_arrow(table, pa.Table.from_batches([b]))
-        for b in self.batches("products", batch_size=10_000):
-            tbl = pa.Table.from_batches([b])
-            i = tbl.schema.get_field_index("embedding")
-            tbl = tbl.set_column(i, "embedding", tbl.column("embedding").cast(pa.list_(pa.float32())))
-            c.insert_arrow("products", tbl)
-        load_s = time.perf_counter() - t
-        t = time.perf_counter()
-        for table in ("users", "products", "orders"):
-            c.command(f"OPTIMIZE TABLE {table} FINAL")
-        index_s = time.perf_counter() - t
-        return {"rows": self.total_rows(), "load_s": load_s, "index_s": index_s,
-                "details": {"index_s_means": "OPTIMIZE FINAL (merges parts; ClickHouse builds indexes while inserting)"}}
+    def count(self, kind):
+        return int(self.sql(f"SELECT count() FROM {kind}")[0][0])
 
-    # ---------- reads ----------
-    def point(self, h, id_):
-        return h.query("SELECT * FROM orders WHERE id = {id:Int64}", parameters={"id": id_}).result_rows
+    def storage_detail(self):
+        rows = self.sql("SELECT table, sum(bytes_on_disk) FROM system.parts "
+                        "WHERE active AND database = currentDatabase() GROUP BY table")
+        return {t: int(b) for t, b in rows}
 
-    def b2(self, h, p):
-        return h.query("SELECT COUNT(*), SUM(amount) FROM orders WHERE status = {s:String} "
-                       "AND created_at >= {a:DateTime} AND created_at < {b:DateTime}",
-                       parameters={"s": p["status"], "a": p["start"], "b": p["end"]}).result_rows
-
-    B3 = {
-        "q1_status": "SELECT status, COUNT(*), SUM(amount) FROM orders GROUP BY status",
-        "q2_month": "SELECT toStartOfMonth(created_at) AS m, SUM(amount) FROM orders GROUP BY m ORDER BY m",
-        "q3_distinct_users": "SELECT uniqExact(user_id) FROM orders",
-        "q4_top_products": "SELECT product_id, SUM(amount) AS s FROM orders GROUP BY product_id ORDER BY s DESC LIMIT 10",
-    }
-    B4 = {
-        "j1_country": "SELECT u.country, SUM(o.amount) FROM orders o JOIN users u ON u.id = o.user_id GROUP BY u.country",
-        "j2_category": "SELECT p.category, SUM(o.amount) FROM orders o JOIN products p ON p.id = o.product_id GROUP BY p.category",
-        "j3_top_users_in_category": """SELECT o.user_id, SUM(o.amount) AS s FROM orders o
-            JOIN products p ON p.id = o.product_id JOIN users u ON u.id = o.user_id
-            WHERE p.category = {c:String} GROUP BY o.user_id ORDER BY s DESC, o.user_id LIMIT 10""",
-    }
-
-    def b3(self, h, name):
-        return h.query(self.B3[name]).result_rows
-
-    def b4(self, h, name):
-        params = {"c": self.q["b4_category"]} if name.startswith("j3") else None
-        return h.query(self.B4[name], parameters=params).result_rows
-
-    def fts(self, h, term):
-        return h.query("SELECT id FROM products WHERE hasToken(lower(description), {t:String}) "
-                       "OR hasToken(lower(name), {t:String}) ORDER BY id LIMIT 10",
-                       parameters={"t": term.lower()}).result_rows
-
-    def knn(self, h, vec, k):
-        rows = h.query("SELECT id FROM products ORDER BY cosineDistance(embedding, {v:Array(Float32)}) "
-                       f"LIMIT {int(k)}", parameters={"v": vec}).result_rows
+    # ---------- questions ----------
+    def t3(self, p):
+        rows = self.sql("SELECT ts FROM logs WHERE system = {s:String} AND service = {v:String} "
+                        "AND ts >= {a:Int64} AND ts < {b:Int64} ORDER BY ts DESC LIMIT 100",
+                        s=p["system"], v=p["service"], a=p["start"], b=p["end"])
         return [r[0] for r in rows]
 
-    # ---------- writes ----------
-    def insert(self, h, r):
-        row = [r[c] for c in COLS]
-        row[-1] = datetime.strptime(r["created_at"], "%Y-%m-%d %H:%M:%S")
-        h.insert("orders", [row], column_names=COLS)
+    def t4(self, term):
+        return int(self.sql("SELECT count() FROM logs WHERE hasToken(lower(body), {t:String})", t=term)[0][0])
 
-    def update(self, h, id_):
-        h.command("ALTER TABLE orders UPDATE status = 'cancelled', amount = amount + 1 WHERE id = {id:Int64}",
-                  parameters={"id": id_}, settings={"mutations_sync": 1})
+    def t5(self, p):
+        return self.sql("SELECT intDiv(ts, 60000000000) * 60000000000 AS m, count() FROM logs "
+                        "WHERE system = {s:String} AND severity_number >= 17 AND ts >= {a:Int64} AND ts < {b:Int64} "
+                        "GROUP BY m ORDER BY m", s=p["system"], a=p["start"], b=p["end"])
 
-    def delete(self, h, id_):
-        h.command("DELETE FROM orders WHERE id = {id:Int64}", parameters={"id": id_})
+    def t6(self, trace_id):
+        rows = self.sql("SELECT span_id, parent_span_id, service, name, ts, duration FROM spans "
+                        "WHERE trace_id = {t:String}", t=trace_id)
+        return len(rows)
+
+    def t7(self, p):
+        rows = self.sql("SELECT duration FROM spans WHERE system = {s:String} AND service = {v:String} "
+                        "AND ts >= {a:Int64} AND ts < {b:Int64} AND duration > {d:Int64} "
+                        "ORDER BY duration DESC LIMIT 100",
+                        s=p["system"], v=p["service"], a=p["start"], b=p["end"], d=p["min_duration"])
+        return [r[0] for r in rows]
+
+    def t8(self, p):
+        return self.sql("SELECT intDiv(ts, 60000000000) * 60000000000 AS m, avg(value) FROM metrics "
+                        "WHERE system = {s:String} AND service = {v:String} AND metric = {n:String} "
+                        "AND ts >= {a:Int64} AND ts < {b:Int64} GROUP BY m ORDER BY m",
+                        s=p["system"], v=p["service"], n=p["metric"], a=p["start"], b=p["end"])
+
+    def t9(self, p):
+        return self.sql("SELECT service, metric, avg(value), max(value) FROM metrics "
+                        "WHERE system = {s:String} AND ts >= {a:Int64} AND ts < {b:Int64} "
+                        "GROUP BY service, metric ORDER BY service, metric",
+                        s=p["system"], a=p["start"], b=p["end"])
+
+    # ---------- T13 ----------
+    def delete_before(self, cutoffs):
+        for kind, cut in cutoffs.items():
+            if cut is None:
+                continue
+            parts = self.sql("SELECT DISTINCT partition_id FROM system.parts "
+                             "WHERE active AND database = currentDatabase() AND table = {t:String}", t=kind)
+            for (pid,) in parts:
+                if (int(pid) + 1) * HOUR <= cut:          # the whole hour is older than the cutoff
+                    self.sql(f"ALTER TABLE {kind} DROP PARTITION ID '{pid}'")
+            if cut % HOUR:                                # cutoff inside an hour (tiny datasets only)
+                self.sql(f"ALTER TABLE {kind} DELETE WHERE ts < {int(cut)} SETTINGS mutations_sync = 2")

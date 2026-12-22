@@ -1,4 +1,4 @@
-﻿# Shared functions for every run_*.ps1 script (do not run this file directly)
+﻿# Shared functions for every run_*.ps1 script of round 2 (do not run this file directly)
 # Works on both Windows PowerShell 5.1 and PowerShell 7
 # Use 'Continue' (not 'Stop'): in PowerShell 5.1 any docker output on stderr would stop the script,
 # even when it is not an error. Failures are checked with $LASTEXITCODE and `throw` instead.
@@ -6,22 +6,22 @@ $ErrorActionPreference = 'Continue'
 $Root = Split-Path $PSScriptRoot -Parent
 $ComposeFile = Join-Path $Root 'docker\docker-compose.yml'
 $EnvFile = Join-Path $Root 'docker\.env'
+$BenchRound = '2'     # must match LABEL bench.round in docker\bench.Dockerfile
 
 function Invoke-Compose {
     & docker compose -f $ComposeFile --env-file $EnvFile @args
 }
 
-# Settings for each DB: compose profile, services to start, path inside the container used to measure E1, volume to delete
+# Settings for each DB: compose profile/service, Docker volume, folders inside the volume measured for T10
+# (T10 runs `du` in a small alpine container on the volume, because some DB images have no shell or du)
 $DbConfig = @{
-    sqlite        = @{ Profile = $null;        Services = @();                        DuService = $null;        DuPath = $null;                          Volume = $null }
-    duckdb        = @{ Profile = $null;        Services = @();                        DuService = $null;        DuPath = $null;                          Volume = $null }
-    postgres      = @{ Profile = 'postgres';   Services = @('postgres');              DuService = 'postgres';   DuPath = '/var/lib/postgresql/data';     Volume = 'dbbench_pg_data' }
-    supabase_rest = @{ Profile = 'postgres';   Services = @('postgres', 'postgrest'); DuService = 'postgres';   DuPath = '/var/lib/postgresql/data';     Volume = 'dbbench_pg_data' }
-    clickhouse    = @{ Profile = 'clickhouse'; Services = @('clickhouse');            DuService = 'clickhouse'; DuPath = '/var/lib/clickhouse';          Volume = 'dbbench_ch_data' }
-    opensearch    = @{ Profile = 'opensearch'; Services = @('opensearch');            DuService = 'opensearch'; DuPath = '/usr/share/opensearch/data';   Volume = 'dbbench_os_data' }
-    qdrant        = @{ Profile = 'qdrant';     Services = @('qdrant');                DuService = 'qdrant';     DuPath = '/qdrant/storage';              Volume = 'dbbench_qdrant_data' }
-    valkey        = @{ Profile = 'valkey';     Services = @('valkey');                DuService = 'valkey';     DuPath = '/data';                        Volume = 'dbbench_valkey_data' }
+    clickhouse  = @{ Service = 'clickhouse';  Volume = 'dbbench_ch_data'; DuPaths = @('.') }
+    opensearch  = @{ Service = 'opensearch';  Volume = 'dbbench_os_data'; DuPaths = @('.') }
+    greptimedb  = @{ Service = 'greptimedb';  Volume = 'dbbench_gt_data'; DuPaths = @('.') }
+    # the OpenObserve volume also holds 57 MB of GeoIP files that are not data: measure only data + WAL + metadata
+    openobserve = @{ Service = 'openobserve'; Volume = 'dbbench_zo_data'; DuPaths = @('stream', 'wal', 'db') }
 }
+$DbOrder = 'clickhouse', 'opensearch', 'greptimedb', 'openobserve'
 
 # Save a docker command's output (stdout + stderr) to a UTF-8 text file
 # (in PowerShell 5.1, `*> file` writes UTF-16 and adds PowerShell error text to every stderr line)
@@ -35,28 +35,42 @@ function Assert-Docker {
     if ($LASTEXITCODE -ne 0) { throw 'Docker is not running - open Docker Desktop first.' }
 }
 
+# (Re)build the bench image when it is missing or still the round-1 image
 function Assert-BenchImage {
-    docker image inspect dbbench-runner:local *> $null
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host '>> Building the bench image (first time only, takes a few minutes)...' -ForegroundColor Cyan
+    $label = docker image inspect -f '{{ index .Config.Labels "bench.round" }}' dbbench-runner:local 2>$null
+    if ($LASTEXITCODE -ne 0 -or "$label".Trim() -ne $BenchRound) {
+        Write-Host '>> Building the bench image (takes a few minutes the first time)...' -ForegroundColor Cyan
         Invoke-Compose build bench
         if ($LASTEXITCODE -ne 0) { throw 'Building the bench image failed' }
     }
 }
 
-# Memory profile per size. L is a separate competition with a bigger ceiling (8 GB) so every DB can finish it;
-# S/M keep the original 6 GB. Every DB in the same size gets the same values. The variables are
-# cleared for S/M so an earlier L run in the same terminal does not leak into the next run.
+# Pull the DB image once, before anything is timed (T12 must not include a download)
+function Assert-DbImage {
+    param([string]$Service)
+    $name = (Get-Content $EnvFile | Where-Object { $_ -match "^$($Service.ToUpper())_IMAGE=" }) -replace '^[^=]+=', ''
+    if (-not $name) { throw "No ${Service} image in docker\.env" }
+    docker image inspect $name *> $null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host ">> Downloading $name (first time only)..." -ForegroundColor Cyan
+        docker pull $name
+        if ($LASTEXITCODE -ne 0) { throw "Downloading $name failed" }
+    }
+    docker image inspect alpine:latest *> $null
+    if ($LASTEXITCODE -ne 0) { docker pull alpine:latest | Out-Null }
+}
+
+# Memory profile per size. L gets a bigger ceiling (8 GB) so every DB can finish it; S/M keep 6 GB.
+# Every DB in the same size gets the same values. The variables are cleared for S/M so an earlier
+# L run in the same terminal does not leak into the next run.
 function Set-ResourceProfile {
     param([ValidateSet('S', 'M', 'L')][string]$Size)
-    $names = 'BENCH_MEM', 'BENCH_PG_SHARED_BUFFERS', 'BENCH_PG_CACHE', 'BENCH_OS_HEAP', 'BENCH_VALKEY_MAXMEM', 'BENCH_DUCKDB_MEM', 'BENCH_LIMITS'
+    $names = 'BENCH_MEM', 'BENCH_OS_HEAP', 'BENCH_ZO_CACHE_MB', 'BENCH_PREPARE_MEM', 'BENCH_LIMITS'
     if ($Size -eq 'L') {
         $env:BENCH_MEM = '8g'
-        $env:BENCH_PG_SHARED_BUFFERS = '2GB'
-        $env:BENCH_PG_CACHE = '5GB'
         $env:BENCH_OS_HEAP = '4g'
-        $env:BENCH_VALKEY_MAXMEM = '7gb'
-        $env:BENCH_DUCKDB_MEM = '5GB'
+        $env:BENCH_ZO_CACHE_MB = '3072'
+        $env:BENCH_PREPARE_MEM = '5GB'
         $env:BENCH_LIMITS = '4 CPU / 8 GB per container (size L profile)'
         Write-Host '>> Size L profile: 4 CPU / 8 GB per container' -ForegroundColor Cyan
     }
@@ -66,10 +80,26 @@ function Set-ResourceProfile {
 }
 
 function Get-HostInfo {
-    $cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name.Trim()
-    $ram = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
+    try {
+        $cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name.Trim()
+        $ram = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
+    }
+    catch { $cpu = 'unknown CPU'; $ram = '?' }
     $dv = (docker version --format '{{.Server.Version}}' 2>$null)
     return "$cpu | RAM $ram GB | Docker $dv"
+}
+
+# Disk space the DB really uses, in bytes, measured with du in an alpine container (read-only mount of the volume).
+# Uses blocks actually allocated (du -sk), not apparent size (du -b): OpenObserve pre-allocates sparse WAL files
+# that look like hundreds of MB but use almost no disk.
+function Measure-VolumeBytes {
+    param($Cfg)
+    $paths = @($Cfg.DuPaths | ForEach-Object { "/v/$_" })
+    $out = docker run --rm -v "$($Cfg.Volume):/v:ro" alpine:latest du -sk @paths 2>$null
+    if ($LASTEXITCODE -ne 0 -or -not $out) { return $null }
+    $sum = [int64]0
+    foreach ($line in @($out)) { $sum += [int64](($line -split '\s+')[0]) * 1024 }
+    return $sum
 }
 
 function Invoke-DbBench {
@@ -78,35 +108,31 @@ function Invoke-DbBench {
         [ValidateSet('S', 'M', 'L')][string]$Size = 'S',
         [string]$Rounds = '',
         [switch]$KeepData,
-        [switch]$Quick,
-        [string]$RunPrefix = ''   # folder name prefix; default = the DB name (baseline uses 'baseline')
+        [switch]$Quick
     )
     $cfg = $DbConfig[$Database]
-    if (-not $cfg) { throw "Unknown db: $Database" }
+    if (-not $cfg) { throw "Unknown db: $Database  (choose from: $($DbOrder -join ', '))" }
 
     Set-ResourceProfile -Size $Size
     Assert-Docker
-    if (-not (Test-Path (Join-Path $Root "data\$Size\queries.json"))) {
-        throw "Dataset $Size not found - run .\run\generate_data.ps1 -Size $Size first"
+    if (-not (Test-Path (Join-Path $Root "data\telemetry\$Size\queries.json"))) {
+        throw "Dataset $Size not found - run .\run\prepare_data.ps1 -Size $Size first"
     }
     Assert-BenchImage
+    Assert-DbImage -Service $cfg.Service
 
-    $prefix = if ($RunPrefix) { $RunPrefix } else { $Database }
-    $runId = "{0}_{1}_{2}" -f $prefix, $Size, (Get-Date).ToString('yyyyMMdd-HHmmss', [Globalization.CultureInfo]::InvariantCulture)
+    $runId = "{0}_{1}_{2}" -f $Database, $Size, (Get-Date).ToString('yyyyMMdd-HHmmss', [Globalization.CultureInfo]::InvariantCulture)
     if ($Quick) { $runId += '_quick' }
     $runDir = Join-Path $Root "results\$runId"
     New-Item -ItemType Directory -Force $runDir | Out-Null
     $bench = "dbrunner_$runId"
-    $profileArgs = @()
-    if ($cfg.Profile) { $profileArgs = @('--profile', $cfg.Profile) }
+    $profileArgs = @('--profile', $Database)
 
     Write-Host "=== $Database / size $Size  (run: $runId) ===" -ForegroundColor Green
 
-    # Clean leftovers from the previous run so every run starts fresh
-    if ($cfg.Services.Count -gt 0) {
-        Invoke-Compose @profileArgs rm -fsv @($cfg.Services) *> $null
-        if ($cfg.Volume) { docker volume rm -f $cfg.Volume *> $null }
-    }
+    # Clean leftovers from the previous run so every run starts with an empty DB
+    Invoke-Compose @profileArgs rm -fsv $cfg.Service *> $null
+    docker volume rm -f $cfg.Volume *> $null
 
     $benchArgs = @('python', '-m', 'bench', 'run', '--db', $Database, '--size', $Size, '--run-id', $runId)
     if ($Rounds) { $benchArgs += @('--rounds', $Rounds) }
@@ -118,21 +144,19 @@ function Invoke-DbBench {
         Invoke-Compose run -d --name $bench @envArgs bench @benchArgs | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'Starting the bench container failed' }
 
-        # 1) wait for the bench to be ready
-        $deadline = (Get-Date).AddMinutes(15)
+        # 1) wait for the bench to be ready (it first copies the dataset into the container)
+        $deadline = (Get-Date).AddMinutes(30)
         while (-not (Test-Path "$runDir\bench_ready")) {
             if ((docker inspect -f '{{.State.Running}}' $bench 2>$null) -ne 'true') { break }
             if ((Get-Date) -gt $deadline) { throw 'The bench took too long to get ready' }
             Start-Sleep -Milliseconds 200
         }
 
-        # 2) send the start signal + start the DB (E3 is timed from here)
+        # 2) send the start signal + start the DB (T12 is timed from here)
         Set-Content -Path "$runDir\started_at" -Value ([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())
-        if ($cfg.Services.Count -gt 0) {
-            Invoke-Compose @profileArgs up -d @($cfg.Services) | Out-Null
-        }
+        Invoke-Compose @profileArgs up -d $cfg.Service | Out-Null
 
-        # 3) supervise: print progress, sample docker stats (E2), answer du requests (E1)
+        # 3) supervise: print progress, sample docker stats (T11), answer du requests (T10)
         $shown = 0
         $statsFile = "$runDir\docker_stats.jsonl"
         while ((docker inspect -f '{{.State.Running}}' $bench 2>$null) -eq 'true') {
@@ -140,19 +164,14 @@ function Invoke-DbBench {
                 $lines = @(Get-Content "$runDir\progress.log")
                 if ($lines.Count -gt $shown) { $lines[$shown..($lines.Count - 1)] | ForEach-Object { Write-Host $_ }; $shown = $lines.Count }
             }
-            if ((Test-Path "$runDir\du_request") -and $cfg.DuService) {
+            if (Test-Path "$runDir\du_request") {
                 Remove-Item "$runDir\du_request" -Force
-                $bytes = $null
-                try {
-                    $du = Invoke-Compose @profileArgs exec -T $cfg.DuService du -sb $cfg.DuPath 2>$null
-                    $bytes = [int64](($du | Select-Object -Last 1) -split '\s+')[0]
-                }
-                catch { Write-Host "!! measuring disk size (du) failed: $_" -ForegroundColor Yellow }
+                $bytes = Measure-VolumeBytes -Cfg $cfg
+                if ($null -eq $bytes) { Write-Host '!! measuring disk size (du) failed' -ForegroundColor Yellow }
                 Set-Content -Path "$runDir\du_result.json" -Value (@{ bytes = $bytes } | ConvertTo-Json -Compress)
             }
             $phase = if (Test-Path "$runDir\phase.txt") { ([string](Get-Content "$runDir\phase.txt" -Raw -ErrorAction SilentlyContinue)).Trim() } else { '' }
-            $ids = @($bench)
-            if ($cfg.Services.Count -gt 0) { $ids += @(Invoke-Compose @profileArgs ps -q @($cfg.Services)) }
+            $ids = @($bench) + @(Invoke-Compose @profileArgs ps -q $cfg.Service)
             $raw = docker stats --no-stream --format '{{json .}}' @ids 2>$null
             if ($raw) {
                 $stats = @($raw | ForEach-Object { $_ | ConvertFrom-Json })
@@ -174,24 +193,19 @@ function Invoke-DbBench {
     finally {
         Save-Output "$runDir\bench_console.log" { docker logs $bench }
         docker rm -f $bench *> $null
-        if ($cfg.Services.Count -gt 0) {
-            Save-Output "$runDir\db_console.log" { Invoke-Compose @profileArgs logs --no-color @($cfg.Services) }
-            Invoke-Compose @profileArgs rm -fsv @($cfg.Services) *> $null
-            if ($cfg.Volume -and -not $KeepData) { docker volume rm -f $cfg.Volume *> $null }
-        }
-        elseif (-not $KeepData) {
-            Invoke-Compose run --rm bench sh -c 'rm -f /dbdata/*' *> $null
-        }
+        Save-Output "$runDir\db_console.log" { Invoke-Compose @profileArgs logs --no-color $cfg.Service }
+        Invoke-Compose @profileArgs rm -fsv $cfg.Service *> $null
+        if (-not $KeepData) { docker volume rm -f $cfg.Volume *> $null }
         foreach ($f in 'bench_ready', 'started_at', 'phase.txt', 'du_request', 'du_result.json') {
             Remove-Item "$runDir\$f" -Force -ErrorAction SilentlyContinue
         }
     }
 
-    # 4) build summary.md (adds E2 from docker stats)
+    # 4) build summary.md (adds T11 from docker stats)
     if (Test-Path "$runDir\results.json") {
         Invoke-Compose run --rm bench python -m bench summarize --run-id $runId | Out-Null
         Write-Host ''
-        Get-Content "$runDir\summary.md" | ForEach-Object { Write-Host $_ }
+        Get-Content "$runDir\summary.md" -Encoding UTF8 | ForEach-Object { Write-Host $_ }
         Write-Host ''
         Write-Host "Results saved to: results\$runId\summary.md" -ForegroundColor Green
     }
