@@ -1,0 +1,695 @@
+{
+  "meta": {
+    "db": "sqlite",
+    "size": "S",
+    "run_id": "sqlite_S_20261220-143640",
+    "started": "2026-12-20T07:36:43+00:00",
+    "python": "3.12.16",
+    "host": "13th Gen Intel(R) Core(TM) i5-13400F | RAM 15.8 GB | Docker 29.1.3",
+    "limits": "4 CPU / 6 GB per container",
+    "quick": false,
+    "packages": {
+      "duckdb": "2.0.1",
+      "sqlite-vec": "0.1.9",
+      "psycopg": "3.3.10",
+      "clickhouse-connect": "1.14.0",
+      "opensearch-py": "3.2.0",
+      "qdrant-client": "1.20.1",
+      "valkey": "6.2.0",
+      "pyarrow": "26.0.1",
+      "fastembed": "0.10.0",
+      "requests": "2.34.2",
+      "sqlite_library": "3.46.1"
+    },
+    "dataset": {
+      "size": "S",
+      "counts": {
+        "users": 10000,
+        "products": 1000,
+        "orders": 100000
+      },
+      "products_source": "amazon",
+      "amazon_file": "meta_Musical_Instruments.jsonl",
+      "fake_embeddings": false,
+      "seed": 42,
+      "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "generated_at": "2026-12-20T07:36:17+00:00",
+      "seconds": 15.8
+    },
+    "embedded": true,
+    "durability": "journal_mode=WAL, synchronous=FULL (fsync on every commit)",
+    "indexes": "PK id on every table, orders(status, created_at), FTS5 on products(name, description), vec0 for embedding",
+    "server_version": "SQLite 3.46.1, sqlite-vec v0.1.9",
+    "finished": "2026-12-20T07:38:44+00:00"
+  },
+  "rounds": {
+    "A1": {
+      "name": "Bulk Insert",
+      "status": "ok",
+      "summary": {
+        "rows": 111000,
+        "load_s": 0.25,
+        "index_s": 0.1,
+        "total_s": 0.35,
+        "rows_per_sec": 446353
+      }
+    },
+    "E1": {
+      "name": "Storage Footprint",
+      "status": "ok",
+      "summary": {
+        "bytes": 14147584,
+        "mb": 13.5
+      }
+    },
+    "E3": {
+      "name": "Cold Start",
+      "status": "ok",
+      "note": "Embedded: close, reopen the loaded DB file, run the first query",
+      "summary": {
+        "seconds": 0.001
+      }
+    },
+    "B1": {
+      "name": "Point Lookup",
+      "status": "ok",
+      "summary": {
+        "ops": 2000,
+        "wall_s": 0.009,
+        "ops_per_sec": 224150.7,
+        "p50_ms": 0.004,
+        "p95_ms": 0.005,
+        "p99_ms": 0.014,
+        "mean_ms": 0.004,
+        "planned": 2000,
+        "errors": 0,
+        "stopped_by_budget": false
+      }
+    },
+    "B2": {
+      "name": "Range / Filter",
+      "status": "ok",
+      "summary": {
+        "queries": 10,
+        "total_median_ms": 2.427,
+        "median_of_medians_ms": 0.102
+      },
+      "details": {
+        "b2_0": {
+          "first_ms": 1.938,
+          "median_ms": 0.632,
+          "p95_ms": 0.694,
+          "min_ms": 0.615,
+          "result": {
+            "rows": 1,
+            "hash": "a8b5eef2",
+            "sample": "[(2009, 1282438.31)]"
+          }
+        },
+        "b2_1": {
+          "first_ms": 0.177,
+          "median_ms": 0.068,
+          "p95_ms": 0.095,
+          "min_ms": 0.065,
+          "result": {
+            "rows": 1,
+            "hash": "0bce3bcd",
+            "sample": "[(271, 185233.83)]"
+          }
+        },
+        "b2_2": {
+          "first_ms": 0.195,
+          "median_ms": 0.073,
+          "p95_ms": 0.092,
+          "min_ms": 0.071,
+          "result": {
+            "rows": 1,
+            "hash": "91f959fa",
+            "sample": "[(304, 190425.52)]"
+          }
+        },
+        "b2_3": {
+          "first_ms": 0.765,
+          "median_ms": 0.579,
+          "p95_ms": 0.617,
+          "min_ms": 0.555,
+          "result": {
+            "rows": 1,
+            "hash": "14da5b1e",
+            "sample": "[(1862, 1072437.38)]"
+          }
+        },
+        "b2_4": {
+          "first_ms": 0.17,
+          "median_ms": 0.123,
+          "p95_ms": 0.133,
+          "min_ms": 0.121,
+          "result": {
+            "rows": 1,
+            "hash": "d94e529d",
+            "sample": "[(452, 302183.26)]"
+          }
+        },
+        "b2_5": {
+          "first_ms": 0.149,
+          "median_ms": 0.106,
+          "p95_ms": 0.12,
+          "min_ms": 0.101,
+          "result": {
+            "rows": 1,
+            "hash": "936366e1",
+            "sample": "[(395, 212021.45)]"
+          }
+        },
+        "b2_6": {
+          "first_ms": 0.11,
+          "median_ms": 0.098,
+          "p95_ms": 0.102,
+          "min_ms": 0.097,
+          "result": {
+            "rows": 1,
+            "hash": "cbc31003",
+            "sample": "[(397, 214759.05)]"
+          }
+        },
+        "b2_7": {
+          "first_ms": 0.101,
+          "median_ms": 0.068,
+          "p95_ms": 0.073,
+          "min_ms": 0.065,
+          "result": {
+            "rows": 1,
+            "hash": "187f1416",
+            "sample": "[(273, 150489.99)]"
+          }
+        },
+        "b2_8": {
+          "first_ms": 0.732,
+          "median_ms": 0.61,
+          "p95_ms": 0.637,
+          "min_ms": 0.603,
+          "result": {
+            "rows": 1,
+            "hash": "8bd9826e",
+            "sample": "[(2042, 1225477.92)]"
+          }
+        },
+        "b2_9": {
+          "first_ms": 0.099,
+          "median_ms": 0.07,
+          "p95_ms": 0.088,
+          "min_ms": 0.064,
+          "result": {
+            "rows": 1,
+            "hash": "c1e54990",
+            "sample": "[(264, 141160.44)]"
+          }
+        }
+      }
+    },
+    "B3": {
+      "name": "Aggregation",
+      "status": "ok",
+      "summary": {
+        "queries": 4,
+        "total_median_ms": 97.127,
+        "median_of_medians_ms": 25.691
+      },
+      "details": {
+        "q1_status": {
+          "first_ms": 34.315,
+          "median_ms": 30.503,
+          "p95_ms": 30.639,
+          "min_ms": 30.409,
+          "result": {
+            "rows": 4,
+            "hash": "13796998",
+            "sample": "[('cancelled', 5001, 2921595.57), ('completed', 69899, 41574402.49)]"
+          }
+        },
+        "q2_month": {
+          "first_ms": 32.115,
+          "median_ms": 30.247,
+          "p95_ms": 30.448,
+          "min_ms": 29.888,
+          "result": {
+            "rows": 35,
+            "hash": "a5a2508b",
+            "sample": "[('2024-01', 1662696.35), ('2024-02', 1645623.45)]"
+          }
+        },
+        "q3_distinct_users": {
+          "first_ms": 15.41,
+          "median_ms": 15.242,
+          "p95_ms": 15.245,
+          "min_ms": 15.097,
+          "result": {
+            "rows": 1,
+            "hash": "7b40ad9b",
+            "sample": "[(9949,)]"
+          }
+        },
+        "q4_top_products": {
+          "first_ms": 21.203,
+          "median_ms": 21.135,
+          "p95_ms": 29.44,
+          "min_ms": 20.963,
+          "result": {
+            "rows": 10,
+            "hash": "fcc4052e",
+            "sample": "[(1, 2412037.68), (10, 1263340.38)]"
+          }
+        }
+      }
+    },
+    "B4": {
+      "name": "JOIN",
+      "status": "ok",
+      "summary": {
+        "queries": 3,
+        "total_median_ms": 95.453,
+        "median_of_medians_ms": 33.722
+      },
+      "details": {
+        "j1_country": {
+          "first_ms": 40.514,
+          "median_ms": 36.35,
+          "p95_ms": 37.763,
+          "min_ms": 36.025,
+          "result": {
+            "rows": 30,
+            "hash": "d71ee230",
+            "sample": "[('AE', 1226024.81), ('AR', 1056376.97)]"
+          }
+        },
+        "j2_category": {
+          "first_ms": 34.259,
+          "median_ms": 33.722,
+          "p95_ms": 36.174,
+          "min_ms": 33.689,
+          "result": {
+            "rows": 19,
+            "hash": "88a2bd41",
+            "sample": "[('Amplifiers & Effects', 2609524.61), ('Band & Orchestra', 2497770.79)]"
+          }
+        },
+        "j3_top_users_in_category": {
+          "first_ms": 22.155,
+          "median_ms": 25.381,
+          "p95_ms": 25.625,
+          "min_ms": 22.836,
+          "result": {
+            "rows": 10,
+            "hash": "bb7d2350",
+            "sample": "[(10, 41163.87), (10000, 45667.74)]"
+          }
+        }
+      }
+    },
+    "C1": {
+      "name": "Full-text Search",
+      "status": "ok",
+      "partial": true,
+      "note": "FTS5 (bm25)",
+      "summary": {
+        "queries": 20,
+        "total_median_ms": 0.393,
+        "median_of_medians_ms": 0.018,
+        "avg_hits_top10": 8.0
+      },
+      "details": {
+        "cycle": {
+          "first_ms": 0.136,
+          "median_ms": 0.017,
+          "p95_ms": 0.026,
+          "min_ms": 0.016,
+          "result": {
+            "rows": 6,
+            "hash": "0be4ff38",
+            "sample": "[(135,), (197,)]"
+          }
+        },
+        "housing": {
+          "first_ms": 0.035,
+          "median_ms": 0.024,
+          "p95_ms": 0.027,
+          "min_ms": 0.024,
+          "result": {
+            "rows": 10,
+            "hash": "82041aeb",
+            "sample": "[(227,), (230,)]"
+          }
+        },
+        "contour": {
+          "first_ms": 0.02,
+          "median_ms": 0.016,
+          "p95_ms": 0.017,
+          "min_ms": 0.016,
+          "result": {
+            "rows": 8,
+            "hash": "bd1b1472",
+            "sample": "[(167,), (38,)]"
+          }
+        },
+        "rolled": {
+          "first_ms": 0.02,
+          "median_ms": 0.015,
+          "p95_ms": 0.028,
+          "min_ms": 0.014,
+          "result": {
+            "rows": 5,
+            "hash": "f8c016a9",
+            "sample": "[(470,), (491,)]"
+          }
+        },
+        "adopts": {
+          "first_ms": 0.023,
+          "median_ms": 0.018,
+          "p95_ms": 0.019,
+          "min_ms": 0.017,
+          "result": {
+            "rows": 9,
+            "hash": "52e7ee64",
+            "sample": "[(219,), (387,)]"
+          }
+        },
+        "confident": {
+          "first_ms": 0.021,
+          "median_ms": 0.016,
+          "p95_ms": 0.016,
+          "min_ms": 0.015,
+          "result": {
+            "rows": 6,
+            "hash": "f3814cc5",
+            "sample": "[(185,), (49,)]"
+          }
+        },
+        "partner": {
+          "first_ms": 0.019,
+          "median_ms": 0.014,
+          "p95_ms": 0.015,
+          "min_ms": 0.014,
+          "result": {
+            "rows": 5,
+            "hash": "2333fbe1",
+            "sample": "[(346,), (634,)]"
+          }
+        },
+        "pickguard": {
+          "first_ms": 0.034,
+          "median_ms": 0.028,
+          "p95_ms": 0.03,
+          "min_ms": 0.028,
+          "result": {
+            "rows": 10,
+            "hash": "f0494643",
+            "sample": "[(165,), (204,)]"
+          }
+        },
+        "combo": {
+          "first_ms": 0.026,
+          "median_ms": 0.021,
+          "p95_ms": 0.022,
+          "min_ms": 0.021,
+          "result": {
+            "rows": 10,
+            "hash": "c18dcfc6",
+            "sample": "[(263,), (313,)]"
+          }
+        },
+        "picture": {
+          "first_ms": 0.028,
+          "median_ms": 0.025,
+          "p95_ms": 0.026,
+          "min_ms": 0.025,
+          "result": {
+            "rows": 10,
+            "hash": "347d4bb8",
+            "sample": "[(134,), (226,)]"
+          }
+        },
+        "expand": {
+          "first_ms": 0.02,
+          "median_ms": 0.015,
+          "p95_ms": 0.016,
+          "min_ms": 0.015,
+          "result": {
+            "rows": 6,
+            "hash": "b898dcff",
+            "sample": "[(419,), (45,)]"
+          }
+        },
+        "reinforcement": {
+          "first_ms": 0.017,
+          "median_ms": 0.014,
+          "p95_ms": 0.035,
+          "min_ms": 0.014,
+          "result": {
+            "rows": 5,
+            "hash": "c187aca0",
+            "sample": "[(131,), (175,)]"
+          }
+        },
+        "loaded": {
+          "first_ms": 0.032,
+          "median_ms": 0.024,
+          "p95_ms": 0.026,
+          "min_ms": 0.024,
+          "result": {
+            "rows": 10,
+            "hash": "78963964",
+            "sample": "[(16,), (244,)]"
+          }
+        },
+        "diamond": {
+          "first_ms": 0.022,
+          "median_ms": 0.017,
+          "p95_ms": 0.018,
+          "min_ms": 0.016,
+          "result": {
+            "rows": 8,
+            "hash": "fa0c8b48",
+            "sample": "[(331,), (397,)]"
+          }
+        },
+        "slipping": {
+          "first_ms": 0.021,
+          "median_ms": 0.016,
+          "p95_ms": 0.017,
+          "min_ms": 0.016,
+          "result": {
+            "rows": 7,
+            "hash": "b37667cc",
+            "sample": "[(140,), (249,)]"
+          }
+        },
+        "options": {
+          "first_ms": 0.034,
+          "median_ms": 0.029,
+          "p95_ms": 0.03,
+          "min_ms": 0.028,
+          "result": {
+            "rows": 10,
+            "hash": "e0623609",
+            "sample": "[(44,), (478,)]"
+          }
+        },
+        "pearl": {
+          "first_ms": 0.025,
+          "median_ms": 0.022,
+          "p95_ms": 0.023,
+          "min_ms": 0.022,
+          "result": {
+            "rows": 10,
+            "hash": "d0948db9",
+            "sample": "[(1,), (109,)]"
+          }
+        },
+        "required": {
+          "first_ms": 0.032,
+          "median_ms": 0.028,
+          "p95_ms": 0.029,
+          "min_ms": 0.028,
+          "result": {
+            "rows": 10,
+            "hash": "769cffe8",
+            "sample": "[(1000,), (127,)]"
+          }
+        },
+        "compartment": {
+          "first_ms": 0.021,
+          "median_ms": 0.019,
+          "p95_ms": 0.02,
+          "min_ms": 0.019,
+          "result": {
+            "rows": 10,
+            "hash": "7b2b4e97",
+            "sample": "[(208,), (302,)]"
+          }
+        },
+        "redesigned": {
+          "first_ms": 0.046,
+          "median_ms": 0.015,
+          "p95_ms": 0.018,
+          "min_ms": 0.015,
+          "result": {
+            "rows": 5,
+            "hash": "1486c6cc",
+            "sample": "[(245,), (442,)]"
+          }
+        }
+      }
+    },
+    "C2": {
+      "name": "Vector Search",
+      "status": "ok",
+      "partial": true,
+      "note": "sqlite-vec extension (exact brute-force search)",
+      "summary": {
+        "ops": 250,
+        "wall_s": 0.077,
+        "ops_per_sec": 3261.7,
+        "p50_ms": 0.297,
+        "p95_ms": 0.355,
+        "p99_ms": 0.391,
+        "mean_ms": 0.307,
+        "recall_at_10": 1.0,
+        "queries": 50
+      }
+    },
+    "A2": {
+      "name": "Single Insert",
+      "status": "ok",
+      "summary": {
+        "ops": 1000,
+        "wall_s": 0.764,
+        "ops_per_sec": 1309.5,
+        "p50_ms": 0.481,
+        "p95_ms": 1.409,
+        "p99_ms": 1.823,
+        "mean_ms": 0.763,
+        "planned": 1000,
+        "errors": 0,
+        "stopped_by_budget": false
+      }
+    },
+    "A3": {
+      "name": "Update / Delete",
+      "status": "ok",
+      "summary": {
+        "update_ops_per_sec": 2031.9,
+        "update_p50_ms": 0.435,
+        "delete_ops_per_sec": 2069.2,
+        "delete_p50_ms": 0.418,
+        "ops_per_sec": 2049.2
+      },
+      "details": {
+        "update": {
+          "ops": 500,
+          "wall_s": 0.246,
+          "ops_per_sec": 2031.9,
+          "p50_ms": 0.435,
+          "p95_ms": 0.722,
+          "p99_ms": 0.981,
+          "mean_ms": 0.491,
+          "planned": 500,
+          "errors": 0,
+          "stopped_by_budget": false
+        },
+        "delete": {
+          "ops": 500,
+          "wall_s": 0.242,
+          "ops_per_sec": 2069.2,
+          "p50_ms": 0.418,
+          "p95_ms": 0.707,
+          "p99_ms": 1.066,
+          "mean_ms": 0.482,
+          "planned": 500,
+          "errors": 0,
+          "stopped_by_budget": false
+        }
+      }
+    },
+    "D1": {
+      "name": "Concurrency",
+      "status": "ok",
+      "note": "Point lookups from many threads at once (Python threads; the client may be a bottleneck)",
+      "summary": {
+        "ops_per_sec_max_threads": 3023.1,
+        "p95_ms_max_threads": 21.187,
+        "best_ops_per_sec": 259535.1,
+        "best_threads": 1,
+        "errors": 0
+      },
+      "details": {
+        "threads_1": {
+          "ops": 3902588,
+          "wall_s": 15.037,
+          "ops_per_sec": 259535.1,
+          "p50_ms": 0.004,
+          "p95_ms": 0.004,
+          "p99_ms": 0.007,
+          "mean_ms": 0.004,
+          "threads": 1,
+          "errors": 0
+        },
+        "threads_10": {
+          "ops": 44914,
+          "wall_s": 15.005,
+          "ops_per_sec": 2993.3,
+          "p50_ms": 3.272,
+          "p95_ms": 4.413,
+          "p99_ms": 5.111,
+          "mean_ms": 3.339,
+          "threads": 10,
+          "errors": 0
+        },
+        "threads_50": {
+          "ops": 45412,
+          "wall_s": 15.022,
+          "ops_per_sec": 3023.1,
+          "p50_ms": 16.353,
+          "p95_ms": 21.187,
+          "p99_ms": 23.802,
+          "mean_ms": 16.523,
+          "threads": 50,
+          "errors": 0
+        }
+      }
+    },
+    "D2": {
+      "name": "Mixed Workload 80/20",
+      "status": "ok",
+      "summary": {
+        "ops": 580850,
+        "wall_s": 60.086,
+        "ops_per_sec": 9667.0,
+        "p50_ms": 0.006,
+        "p95_ms": 0.469,
+        "p99_ms": 0.729,
+        "mean_ms": 1.034,
+        "threads": 10,
+        "errors": 0,
+        "seconds": 60
+      }
+    },
+    "E2": {
+      "name": "Memory Usage",
+      "status": "ok",
+      "summary": {
+        "containers": {
+          "dbrunner_sqlite_S_20261220-143640": {
+            "idle_mb": 36.4,
+            "peak_mb": 501.7,
+            "peak_phase": "D1",
+            "peak_cpu_pct": 158.8
+          }
+        },
+        "idle_total_mb": 36.4,
+        "peak_total_mb": 501.7,
+        "peak_phase": "D1",
+        "samples": 61
+      }
+    }
+  }
+}

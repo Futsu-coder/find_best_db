@@ -1,0 +1,150 @@
+# DB Battle - Docker Compose
+# Each DB has its own profile, so only one DB runs at a time.
+# Do not run this file directly; use the scripts in run\ (for example run\run_postgres.ps1).
+#
+# Resource limits: every DB gets 4 CPU / 6 GB by default (see hardware-constraints.md).
+# Size L uses a bigger profile (8 GB) - the run scripts set the BENCH_* variables below; the defaults are the S/M values.
+# Image versions are pinned in docker\.env.
+
+name: dbbench
+
+x-limits: &limits
+  cpus: 4
+  mem_limit: ${BENCH_MEM:-6g}
+  memswap_limit: ${BENCH_MEM:-6g}
+
+services:
+  # ---------- Benchmark runner (Python) ----------
+  # Runs the embedded DBs (SQLite, DuckDB) itself, and acts as the client for the server DBs.
+  bench:
+    build:
+      context: ..
+      dockerfile: docker/bench.Dockerfile
+    image: dbbench-runner:local
+    <<: *limits
+    environment:
+      FASTEMBED_CACHE_PATH: /cache/fastembed
+      HF_HOME: /cache/hf
+      PYTHONUNBUFFERED: "1"
+      BENCH_DUCKDB_MEM: ${BENCH_DUCKDB_MEM:-4GB}
+      BENCH_LIMITS: ${BENCH_LIMITS:-4 CPU / 6 GB per container}
+    volumes:
+      - ../data:/data
+      - ../results:/results
+      - ../bench:/app/bench
+      - embedded_data:/dbdata
+      - model_cache:/cache
+    working_dir: /app
+
+  # ---------- PostgreSQL (the database inside Supabase) ----------
+  postgres:
+    profiles: [postgres]
+    image: ${POSTGRES_IMAGE}
+    <<: *limits
+    shm_size: 1g
+    environment:
+      POSTGRES_PASSWORD: bench
+      POSTGRES_DB: bench
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${BENCH_PG_SHARED_BUFFERS:-1536MB}
+      - -c
+      - effective_cache_size=${BENCH_PG_CACHE:-4GB}
+      - -c
+      - work_mem=64MB
+      - -c
+      - maintenance_work_mem=1GB
+      - -c
+      - max_connections=200
+      - -c
+      - max_parallel_workers_per_gather=4
+      - -c
+      - max_wal_size=4GB
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  # ---------- PostgREST (Supabase's REST API layer) ----------
+  postgrest:
+    profiles: [postgres]
+    image: ${POSTGREST_IMAGE}
+    cpus: 2
+    mem_limit: 1g
+    environment:
+      PGRST_DB_URI: postgres://postgres:bench@postgres:5432/bench
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: postgres
+      PGRST_DB_POOL: 60
+      PGRST_SERVER_PORT: 3000
+    depends_on:
+      - postgres
+
+  # ---------- ClickHouse ----------
+  clickhouse:
+    profiles: [clickhouse]
+    image: ${CLICKHOUSE_IMAGE}
+    <<: *limits
+    environment:
+      CLICKHOUSE_DB: bench
+      CLICKHOUSE_USER: bench
+      CLICKHOUSE_PASSWORD: bench
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    volumes:
+      - ch_data:/var/lib/clickhouse
+
+  # ---------- OpenSearch ----------
+  opensearch:
+    profiles: [opensearch]
+    image: ${OPENSEARCH_IMAGE}
+    <<: *limits
+    environment:
+      discovery.type: single-node
+      bootstrap.memory_lock: "false"
+      OPENSEARCH_JAVA_OPTS: -Xms${BENCH_OS_HEAP:-3g} -Xmx${BENCH_OS_HEAP:-3g}
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - os_data:/usr/share/opensearch/data
+
+  # ---------- Qdrant ----------
+  qdrant:
+    profiles: [qdrant]
+    image: ${QDRANT_IMAGE}
+    <<: *limits
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  # ---------- Valkey ----------
+  valkey:
+    profiles: [valkey]
+    image: ${VALKEY_IMAGE}
+    <<: *limits
+    command:
+      - valkey-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - ${BENCH_VALKEY_MAXMEM:-5gb}
+      - --maxmemory-policy
+      - noeviction
+    volumes:
+      - valkey_data:/data
+
+volumes:
+  embedded_data:
+  model_cache:
+  pg_data:
+  ch_data:
+  os_data:
+  qdrant_data:
+  valkey_data:

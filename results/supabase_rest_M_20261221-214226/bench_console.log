@@ -1,0 +1,9 @@
+﻿note: adding A1 - every run starts with an empty DB, so the data must be loaded first
+14:42:31 [supabase_rest/M] waiting for the DB start signal ...
+14:42:35 idle 10s (for E2 idle memory)
+14:42:45 A1 Bulk Insert ...
+14:43:07 A1 done in 22.1s
+14:43:07 B3 Aggregation ...
+14:43:10 B3 done in 3.6s
+14:43:10 finished
+summary -> /results/supabase_rest_M_20261221-214226/summary.md

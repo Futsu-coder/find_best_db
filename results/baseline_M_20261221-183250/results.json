@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "db": "sqlite",
+    "size": "M",
+    "run_id": "baseline_M_20261221-183250",
+    "started": "2026-12-21T11:32:52+00:00",
+    "python": "3.12.16",
+    "host": "13th Gen Intel(R) Core(TM) i5-13400F | RAM 15.8 GB | Docker 29.1.3",
+    "limits": "4 CPU / 6 GB per container",
+    "quick": false,
+    "packages": {
+      "duckdb": "2.0.1",
+      "sqlite-vec": "0.1.9",
+      "psycopg": "3.3.10",
+      "clickhouse-connect": "1.14.0",
+      "opensearch-py": "3.2.0",
+      "qdrant-client": "1.20.1",
+      "valkey": "6.2.0",
+      "pyarrow": "26.0.1",
+      "fastembed": "0.10.0",
+      "requests": "2.34.2",
+      "sqlite_library": "3.46.1"
+    },
+    "dataset": {
+      "size": "M",
+      "counts": {
+        "users": 100000,
+        "products": 10000,
+        "orders": 1000000
+      },
+      "products_source": "amazon",
+      "amazon_file": "meta_Musical_Instruments.jsonl",
+      "fake_embeddings": false,
+      "seed": 42,
+      "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "generated_at": "2026-12-20T07:44:17+00:00",
+      "seconds": 144.5
+    },
+    "embedded": true,
+    "durability": "journal_mode=WAL, synchronous=FULL (fsync on every commit)",
+    "indexes": "PK id on every table, orders(status, created_at), FTS5 on products(name, description), vec0 for embedding",
+    "server_version": "SQLite 3.46.1, sqlite-vec v0.1.9",
+    "finished": "2026-12-21T11:33:07+00:00"
+  },
+  "rounds": {
+    "A1": {
+      "name": "Bulk Insert",
+      "status": "ok",
+      "summary": {
+        "rows": 1110000,
+        "load_s": 2.32,
+        "index_s": 1.14,
+        "total_s": 3.46,
+        "rows_per_sec": 479314
+      }
+    },
+    "B1": {
+      "name": "Point Lookup",
+      "status": "ok",
+      "summary": {
+        "ops": 2000,
+        "wall_s": 0.01,
+        "ops_per_sec": 201670.6,
+        "p50_ms": 0.005,
+        "p95_ms": 0.006,
+        "p99_ms": 0.01,
+        "mean_ms": 0.005,
+        "planned": 2000,
+        "errors": 0,
+        "stopped_by_budget": false
+      }
+    },
+    "E2": {
+      "name": "Memory Usage",
+      "status": "ok",
+      "summary": {
+        "containers": {
+          "dbrunner_baseline_M_20261221-183250": {
+            "idle_mb": 41.4,
+            "peak_mb": 654.5,
+            "peak_phase": "A1",
+            "peak_cpu_pct": 104.4
+          }
+        },
+        "idle_total_mb": 41.4,
+        "peak_total_mb": 654.5,
+        "peak_phase": "A1",
+        "samples": 7
+      }
+    }
+  }
+}

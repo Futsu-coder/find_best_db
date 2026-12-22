@@ -1,0 +1,13 @@
+# Normalize text files to LF in the repo; Windows checkouts get CRLF via core.autocrlf
+* text=auto
+
+# PowerShell scripts stay CRLF everywhere (run on Windows)
+*.ps1 text eol=crlf
+
+# Binary files
+*.pdf  binary
+*.docx binary
+*.xlsx binary
+*.png  binary
+*.jpg  binary
+*.parquet binary

@@ -1,0 +1,27 @@
+﻿13:18:17 [valkey/M] waiting for the DB start signal ...
+13:18:21 E3 cold start: 4.02s
+13:18:21 idle 10s (for E2 idle memory)
+13:18:31 A1 Bulk Insert ...
+13:18:48 A1 done in 16.5s
+13:18:48 E1 Storage Footprint ...
+13:18:51 E1 done in 3.1s
+13:18:51 B1 Point Lookup ...
+13:18:51 B1 done in 0.2s
+13:18:51 B2 Range / Filter: skipped (not supported)
+13:18:51 B3 Aggregation: skipped (not supported)
+13:18:51 B4 JOIN: skipped (not supported)
+13:18:51 C1 Full-text Search: skipped (not supported)
+13:18:51 C2 Vector Search: skipped (not supported)
+13:18:51 A2 Single Insert ...
+13:18:51 A2 done in 0.1s
+13:18:51 A3 Update / Delete ...
+13:18:51 A3 done in 0.1s
+13:18:51 D1 Concurrency ...
+13:18:51   D1 1 threads
+13:19:06   D1 10 threads
+13:19:21   D1 50 threads
+13:19:37 D1 done in 45.2s
+13:19:37 D2 Mixed Workload 80/20 ...
+13:24:38 D2 done in 301.1s
+13:24:38 finished
+summary -> /results/valkey_M_20261221-201814/summary.md

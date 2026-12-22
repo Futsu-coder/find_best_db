@@ -1,0 +1,35 @@
+# --- Datasets (large; regenerate with run/generate_data.ps1, raw sources see dataset.md) ---
+data/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# --- Node (tools/report_docx) ---
+node_modules/
+package-lock.json.bak
+
+# --- Local secrets / overrides (docker/.env only pins image versions, so it IS committed) ---
+.env.local
+*.env.local
+docker/.env.*.local
+
+# --- Office lock/temp files ---
+~$*
+*.tmp
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+System Volume Information/

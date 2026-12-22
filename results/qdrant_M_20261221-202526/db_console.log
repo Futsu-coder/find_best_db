@@ -1,0 +1,22 @@
+﻿qdrant-1  |            _                 _    
+qdrant-1  |   __ _  __| |_ __ __ _ _ __ | |_  
+qdrant-1  |  / _` |/ _` | '__/ _` | '_ \| __| 
+qdrant-1  | | (_| | (_| | | | (_| | | | | |_  
+qdrant-1  |  \__, |\__,_|_|  \__,_|_| |_|\__| 
+qdrant-1  |     |_|                           
+qdrant-1  | 
+qdrant-1  | Version: 1.15.0, build: 137b6c1e
+qdrant-1  | Access web UI at http://localhost:6333/dashboard
+qdrant-1  | 
+qdrant-1  | 2026-12-21T13:25:31.101338Z  INFO storage::content_manager::consensus::persistent: Initializing new raft state at ./storage/raft_state.json    
+qdrant-1  | 2026-12-21T13:25:31.116070Z  INFO qdrant: Distributed mode disabled    
+qdrant-1  | 2026-12-21T13:25:31.116486Z  INFO qdrant: Telemetry reporting enabled, id: 05516645-fd82-4781-b3ff-36d61c80b45b    
+qdrant-1  | 2026-12-21T13:25:31.117165Z  INFO qdrant: Inference service is not configured.    
+qdrant-1  | 2026-12-21T13:25:31.121427Z  INFO qdrant::actix: TLS disabled for REST API    
+qdrant-1  | 2026-12-21T13:25:31.121913Z  INFO qdrant::actix: Qdrant HTTP listening on 6333    
+qdrant-1  | 2026-12-21T13:25:31.121934Z  INFO actix_server::builder: starting 3 workers
+qdrant-1  | 2026-12-21T13:25:31.121938Z  INFO actix_server::server: Actix runtime found; starting in Actix runtime
+qdrant-1  | 2026-12-21T13:25:31.121940Z  INFO actix_server::server: starting service: "actix-web-service-0.0.0.0:6333", workers: 3, listening on: 0.0.0.0:6333
+qdrant-1  | 2026-12-21T13:25:31.123895Z  INFO qdrant::tonic: Qdrant gRPC listening on 6334    
+qdrant-1  | 2026-12-21T13:25:31.123926Z  INFO qdrant::tonic: TLS disabled for gRPC API    
+qdrant-1  | 2026-12-21T13:25:42.720285Z  INFO storage::content_manager::toc::collection_meta_ops: Creating collection products    

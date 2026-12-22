@@ -1,0 +1,341 @@
+﻿opensearch-1  | Disabling OpenSearch Security Plugin
+opensearch-1  | Enabling execution of OPENSEARCH_HOME/bin/opensearch-performance-analyzer/performance-analyzer-agent-cli for OpenSearch Performance Analyzer Plugin
+opensearch-1  | WARNING: Using incubator modules: jdk.incubator.vector
+opensearch-1  | WARNING: Unknown module: org.apache.arrow.memory.core specified to --add-opens
+opensearch-1  | [2026-12-21T16:53:38,568][WARN ][stderr                   ] [6b9edab0d8b2] Dec 21, 2026 4:53:38 PM org.opensearch.javaagent.bootstrap.AgentPolicy setPolicy
+opensearch-1  | [2026-12-21T16:53:38,570][WARN ][stderr                   ] [6b9edab0d8b2] INFO: Policy attached successfully: org.opensearch.bootstrap.OpenSearchPolicy@33899f7a
+opensearch-1  | [2026-12-21T16:53:38,584][INFO ][o.o.n.Node               ] [6b9edab0d8b2] version[3.1.0], pid[1], build[tar/8ff7c6ee924a49f0f59f80a6e1c73073c8904214/2025-06-21T08:05:43.345081313Z], OS[Linux/6.6.87.2-microsoft-standard-WSL2/amd64], JVM[Eclipse Adoptium/OpenJDK 64-Bit Server VM/21.0.7/21.0.7+6-LTS]
+opensearch-1  | [2026-12-21T16:53:38,584][INFO ][o.o.n.Node               ] [6b9edab0d8b2] JVM home [/usr/share/opensearch/jdk], using bundled JDK/JRE [true]
+opensearch-1  | [2026-12-21T16:53:38,584][INFO ][o.o.n.Node               ] [6b9edab0d8b2] JVM arguments [-Xshare:auto, -Dopensearch.networkaddress.cache.ttl=60, -Dopensearch.networkaddress.cache.negative.ttl=10, -XX:+AlwaysPreTouch, -Xss1m, -Djava.awt.headless=true, -Dfile.encoding=UTF-8, -Djna.nosys=true, -XX:-OmitStackTraceInFastThrow, -XX:+ShowCodeDetailsInExceptionMessages, -Dio.netty.noUnsafe=true, -Dio.netty.noKeySetOptimization=true, -Dio.netty.recycler.maxCapacityPerThread=0, -Dio.netty.allocator.numDirectArenas=0, -Dlog4j.shutdownHookEnabled=false, -Dlog4j2.disable.jmx=true, -Djava.locale.providers=SPI,CLDR, -Xms1g, -Xmx1g, -XX:+UseG1GC, -XX:G1ReservePercent=25, -XX:InitiatingHeapOccupancyPercent=30, -Djava.io.tmpdir=/tmp/opensearch-12295664548199058732, -XX:+HeapDumpOnOutOfMemoryError, -XX:HeapDumpPath=data, -XX:ErrorFile=logs/hs_err_pid%p.log, -Xlog:gc*,gc+age=trace,safepoint:file=logs/gc.log:utctime,pid,tags:filecount=32,filesize=64m, --add-modules=jdk.incubator.vector, -javaagent:agent/opensearch-agent.jar, --add-opens=java.base/java.nio=org.apache.arrow.memory.core,ALL-UNNAMED, -Dclk.tck=100, -Djdk.attach.allowAttachSelf=true, -Djava.security.policy=/usr/share/opensearch/config/opensearch-performance-analyzer/opensearch_security.policy, --add-opens=jdk.attach/sun.tools.attach=ALL-UNNAMED, -Dopensearch.cgroups.hierarchy.override=/, -Xms4g, -Xmx4g, -XX:MaxDirectMemorySize=2147483648, -Dopensearch.path.home=/usr/share/opensearch, -Dopensearch.path.conf=/usr/share/opensearch/config, -Dopensearch.distribution.type=tar, -Dopensearch.bundled_jdk=true]
+opensearch-1  | [2026-12-21T16:53:38,800][WARN ][stderr                   ] [6b9edab0d8b2] Dec 21, 2026 4:53:38 PM org.apache.lucene.internal.vectorization.PanamaVectorizationProvider <init>
+opensearch-1  | [2026-12-21T16:53:38,800][WARN ][stderr                   ] [6b9edab0d8b2] INFO: Java vector incubator API enabled; uses preferredBitSize=256; FMA enabled
+opensearch-1  | [2026-12-21T16:53:39,659][INFO ][o.o.s.s.t.SSLConfig      ] [6b9edab0d8b2] SSL dual mode is disabled
+opensearch-1  | [2026-12-21T16:53:39,660][WARN ][o.o.s.OpenSearchSecurityPlugin] [6b9edab0d8b2] OpenSearch Security plugin installed but disabled. This can expose your configuration (including passwords) to the public.
+opensearch-1  | [2026-12-21T16:53:40,533][ERROR][o.o.p.c.c.PluginSettings ] [6b9edab0d8b2] Loading config file /usr/share/opensearch/config/opensearch-performance-analyzer/performance-analyzer.properties failed with error: org.opensearch.performanceanalyzer.commons.config.ConfigFileException: java.io.FileNotFoundException: /usr/share/opensearch/config/opensearch-performance-analyzer/performance-analyzer.properties (No such file or directory). Disabling plugin.
+opensearch-1  | [2026-12-21T16:53:40,534][INFO ][o.o.p.c.c.PluginSettings ] [6b9edab0d8b2] Config: metricsLocation: /dev/shm/performanceanalyzer/, metricsDeletionInterval: 1, httpsEnabled: false, cleanup-metrics-db-files: false, batch-metrics-retention-period-minutes: 7, rpc-port: 9650, webservice-port 9600
+opensearch-1  | [2026-12-21T16:53:40,724][ERROR][o.o.p.c.c.StatsCollector ] [6b9edab0d8b2] Error in loading metadata for folderLocation: /usr/share/opensearch/config/opensearch-performance-analyzer/, fileLocation: plugin-stats-metadata
+opensearch-1  | java.io.FileNotFoundException: /usr/share/opensearch/config/opensearch-performance-analyzer/plugin-stats-metadata (No such file or directory)
+opensearch-1  | 	at java.base/java.io.FileInputStream.open0(Native Method) ~[?:?]
+opensearch-1  | 	at java.base/java.io.FileInputStream.open(FileInputStream.java:213) ~[?:?]
+opensearch-1  | 	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:152) ~[?:?]
+opensearch-1  | 	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:106) ~[?:?]
+opensearch-1  | 	at org.opensearch.performanceanalyzer.commons.collectors.StatsCollector.loadMetadata(StatsCollector.java:158) ~[performance-analyzer-commons-2.0.0.jar:?]
+opensearch-1  | 	at org.opensearch.performanceanalyzer.commons.collectors.StatsCollector.instance(StatsCollector.java:73) ~[performance-analyzer-commons-2.0.0.jar:?]
+opensearch-1  | 	at org.opensearch.performanceanalyzer.PerformanceAnalyzerPlugin.scheduleRcaCollectors(PerformanceAnalyzerPlugin.java:264) ~[opensearch-performance-analyzer-3.1.0.0.jar:3.1.0.0]
+opensearch-1  | 	at org.opensearch.performanceanalyzer.PerformanceAnalyzerPlugin.<init>(PerformanceAnalyzerPlugin.java:213) ~[opensearch-performance-analyzer-3.1.0.0.jar:3.1.0.0]
+opensearch-1  | 	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62) [?:?]
+opensearch-1  | 	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502) [?:?]
+opensearch-1  | 	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486) [?:?]
+opensearch-1  | 	at org.opensearch.plugins.PluginsService.loadPlugin(PluginsService.java:872) [opensearch-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.plugins.PluginsService.loadBundle(PluginsService.java:820) [opensearch-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.plugins.PluginsService.loadBundles(PluginsService.java:615) [opensearch-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.plugins.PluginsService.<init>(PluginsService.java:229) [opensearch-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.node.Node.<init>(Node.java:536) [opensearch-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.node.Node.<init>(Node.java:464) [opensearch-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.bootstrap.Bootstrap$5.<init>(Bootstrap.java:249) [opensearch-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.bootstrap.Bootstrap.setup(Bootstrap.java:249) [opensearch-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.bootstrap.Bootstrap.init(Bootstrap.java:411) [opensearch-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.bootstrap.OpenSearch.init(OpenSearch.java:168) [opensearch-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.bootstrap.OpenSearch.execute(OpenSearch.java:159) [opensearch-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.common.cli.EnvironmentAwareCommand.execute(EnvironmentAwareCommand.java:110) [opensearch-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.cli.Command.mainWithoutErrorHandling(Command.java:138) [opensearch-cli-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.cli.Command.main(Command.java:101) [opensearch-cli-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.bootstrap.OpenSearch.main(OpenSearch.java:125) [opensearch-3.1.0.jar:3.1.0]
+opensearch-1  | 	at org.opensearch.bootstrap.OpenSearch.main(OpenSearch.java:91) [opensearch-3.1.0.jar:3.1.0]
+opensearch-1  | [2026-12-21T16:53:40,728][INFO ][o.o.p.c.SearchBackPressureStatsCollector] [6b9edab0d8b2] SearchBackPressureStatsCollector started
+opensearch-1  | [2026-12-21T16:53:40,961][INFO ][o.o.i.r.ReindexModulePlugin] [6b9edab0d8b2] ReindexPlugin reloadSPI called
+opensearch-1  | [2026-12-21T16:53:40,962][INFO ][o.o.i.r.ReindexModulePlugin] [6b9edab0d8b2] Unable to find any implementation for RemoteReindexExtension
+opensearch-1  | [2026-12-21T16:53:41,001][INFO ][o.o.j.JobSchedulerPlugin ] [6b9edab0d8b2] Loaded scheduler extension: opensearch_time_series_analytics, index: .opendistro-anomaly-detector-jobs
+opensearch-1  | [2026-12-21T16:53:41,002][INFO ][o.o.j.JobSchedulerPlugin ] [6b9edab0d8b2] Loaded scheduler extension: opendistro-index-management, index: .opendistro-ism-config
+opensearch-1  | [2026-12-21T16:53:41,003][INFO ][o.o.j.JobSchedulerPlugin ] [6b9edab0d8b2] Loaded scheduler extension: opensearch_sap_job, index: .opensearch-sap--job
+opensearch-1  | [2026-12-21T16:53:41,036][INFO ][o.o.j.JobSchedulerPlugin ] [6b9edab0d8b2] Loaded scheduler extension: reports-scheduler, index: .opendistro-reports-definitions
+opensearch-1  | [2026-12-21T16:53:41,037][INFO ][o.o.j.JobSchedulerPlugin ] [6b9edab0d8b2] Loaded scheduler extension: opensearch_ml_commons_jobs, index: .plugins-ml-jobs
+opensearch-1  | [2026-12-21T16:53:41,038][INFO ][o.o.j.JobSchedulerPlugin ] [6b9edab0d8b2] Loaded scheduler extension: scheduler_geospatial_ip2geo_datasource, index: .scheduler-geospatial-ip2geo-datasource
+opensearch-1  | [2026-12-21T16:53:41,040][INFO ][o.o.j.JobSchedulerPlugin ] [6b9edab0d8b2] Loaded scheduler extension: async-query-scheduler, index: .async-query-scheduler
+opensearch-1  | [2026-12-21T16:53:41,059][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [aggs-matrix-stats]
+opensearch-1  | [2026-12-21T16:53:41,059][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [analysis-common]
+opensearch-1  | [2026-12-21T16:53:41,059][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [cache-common]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [geo]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [ingest-common]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [ingest-geoip]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [ingest-user-agent]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [lang-expression]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [lang-mustache]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [lang-painless]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [mapper-extras]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [opensearch-dashboards]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [parent-join]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [percolator]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [rank-eval]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [reindex]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [repository-url]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [rule-framework]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [search-pipeline-common]
+opensearch-1  | [2026-12-21T16:53:41,060][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [systemd]
+opensearch-1  | [2026-12-21T16:53:41,061][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded module [transport-netty4]
+opensearch-1  | [2026-12-21T16:53:41,061][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-alerting]
+opensearch-1  | [2026-12-21T16:53:41,061][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-anomaly-detection]
+opensearch-1  | [2026-12-21T16:53:41,061][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-asynchronous-search]
+opensearch-1  | [2026-12-21T16:53:41,061][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-cross-cluster-replication]
+opensearch-1  | [2026-12-21T16:53:41,061][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-custom-codecs]
+opensearch-1  | [2026-12-21T16:53:41,061][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-flow-framework]
+opensearch-1  | [2026-12-21T16:53:41,061][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-geospatial]
+opensearch-1  | [2026-12-21T16:53:41,061][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-index-management]
+opensearch-1  | [2026-12-21T16:53:41,061][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-job-scheduler]
+opensearch-1  | [2026-12-21T16:53:41,061][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-knn]
+opensearch-1  | [2026-12-21T16:53:41,061][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-ltr]
+opensearch-1  | [2026-12-21T16:53:41,061][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-ml]
+opensearch-1  | [2026-12-21T16:53:41,061][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-neural-search]
+opensearch-1  | [2026-12-21T16:53:41,062][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-notifications]
+opensearch-1  | [2026-12-21T16:53:41,062][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-notifications-core]
+opensearch-1  | [2026-12-21T16:53:41,062][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-observability]
+opensearch-1  | [2026-12-21T16:53:41,062][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-performance-analyzer]
+opensearch-1  | [2026-12-21T16:53:41,062][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-reports-scheduler]
+opensearch-1  | [2026-12-21T16:53:41,062][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-search-relevance]
+opensearch-1  | [2026-12-21T16:53:41,062][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-security]
+opensearch-1  | [2026-12-21T16:53:41,062][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-security-analytics]
+opensearch-1  | [2026-12-21T16:53:41,062][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-skills]
+opensearch-1  | [2026-12-21T16:53:41,062][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-sql]
+opensearch-1  | [2026-12-21T16:53:41,062][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-system-templates]
+opensearch-1  | [2026-12-21T16:53:41,062][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [opensearch-ubi]
+opensearch-1  | [2026-12-21T16:53:41,062][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] loaded plugin [query-insights]
+opensearch-1  | [2026-12-21T16:53:41,100][WARN ][stderr                   ] [6b9edab0d8b2] WARNING: A restricted method in java.lang.foreign.Linker has been called
+opensearch-1  | [2026-12-21T16:53:41,100][WARN ][stderr                   ] [6b9edab0d8b2] WARNING: java.lang.foreign.Linker::downcallHandle has been called by the unnamed module
+opensearch-1  | [2026-12-21T16:53:41,100][WARN ][stderr                   ] [6b9edab0d8b2] WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for this module
+opensearch-1  | [2026-12-21T16:53:41,175][INFO ][o.o.e.NodeEnvironment    ] [6b9edab0d8b2] using [1] data paths, mounts [[/usr/share/opensearch/data (/dev/sde)]], net usable_space [928.8gb], net total_space [1006.8gb], types [ext4]
+opensearch-1  | [2026-12-21T16:53:41,175][INFO ][o.o.e.NodeEnvironment    ] [6b9edab0d8b2] heap size [4gb], compressed ordinary object pointers [true]
+opensearch-1  | [2026-12-21T16:53:41,207][INFO ][o.o.n.Node               ] [6b9edab0d8b2] node name [6b9edab0d8b2], node ID [PtZpz8otSwOQGL-7juX3KQ], cluster name [docker-cluster], roles [ingest, remote_cluster_client, data, cluster_manager]
+opensearch-1  | [2026-12-21T16:53:41,322][INFO ][o.o.e.ExtensionsManager  ] [6b9edab0d8b2] ExtensionsManager initialized
+opensearch-1  | [2026-12-21T16:53:44,182][WARN ][stderr                   ] [6b9edab0d8b2] SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+opensearch-1  | [2026-12-21T16:53:44,182][WARN ][stderr                   ] [6b9edab0d8b2] SLF4J: Defaulting to no-operation (NOP) logger implementation
+opensearch-1  | [2026-12-21T16:53:44,182][WARN ][stderr                   ] [6b9edab0d8b2] SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+opensearch-1  | [2026-12-21T16:53:44,205][INFO ][o.o.l.b.LTRCircuitBreakerService] [6b9edab0d8b2] Registered memory breaker.
+opensearch-1  | [2026-12-21T16:53:44,357][INFO ][o.o.t.b.CircuitBreakerService] [6b9edab0d8b2] Registered memory breaker.
+opensearch-1  | [2026-12-21T16:53:44,614][INFO ][o.o.r.m.c.i.SdkClientFactory] [6b9edab0d8b2] Using local opensearch cluster as metadata store.
+opensearch-1  | [2026-12-21T16:53:44,898][INFO ][o.o.r.m.c.i.SdkClientFactory] [6b9edab0d8b2] Using local opensearch cluster as metadata store.
+opensearch-1  | [2026-12-21T16:53:44,915][WARN ][o.o.s.p.SQLPlugin        ] [6b9edab0d8b2] Master key is a required config for using create and update datasource APIs. Please set plugins.query.datasources.encryption.masterkey config in opensearch.yml in all the cluster nodes. More details can be found here: https://github.com/opensearch-project/sql/blob/main/docs/user/ppl/admin/datasources.rst#master-key-config-for-encrypting-credential-information
+opensearch-1  | [2026-12-21T16:53:45,352][WARN ][stderr                   ] [6b9edab0d8b2] SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+opensearch-1  | [2026-12-21T16:53:45,353][WARN ][stderr                   ] [6b9edab0d8b2] SLF4J: Defaulting to no-operation (NOP) logger implementation
+opensearch-1  | [2026-12-21T16:53:45,353][WARN ][stderr                   ] [6b9edab0d8b2] SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+opensearch-1  | [2026-12-21T16:53:45,402][INFO ][o.o.s.e.f.PPLFuncImpTable] [6b9edab0d8b2] Cannot create type checker for function: ARRAY. Will skip its type checking
+opensearch-1  | [2026-12-21T16:53:45,403][INFO ][o.o.s.e.f.PPLFuncImpTable] [6b9edab0d8b2] Cannot create type checker for function: FORALL. Will skip its type checking
+opensearch-1  | [2026-12-21T16:53:45,403][INFO ][o.o.s.e.f.PPLFuncImpTable] [6b9edab0d8b2] Cannot create type checker for function: EXISTS. Will skip its type checking
+opensearch-1  | [2026-12-21T16:53:45,403][INFO ][o.o.s.e.f.PPLFuncImpTable] [6b9edab0d8b2] Cannot create type checker for function: FILTER. Will skip its type checking
+opensearch-1  | [2026-12-21T16:53:45,403][INFO ][o.o.s.e.f.PPLFuncImpTable] [6b9edab0d8b2] Cannot create type checker for function: TRANSFORM. Will skip its type checking
+opensearch-1  | [2026-12-21T16:53:45,403][INFO ][o.o.s.e.f.PPLFuncImpTable] [6b9edab0d8b2] Cannot create type checker for function: REDUCE. Will skip its type checking
+opensearch-1  | [2026-12-21T16:53:45,403][INFO ][o.o.s.e.f.PPLFuncImpTable] [6b9edab0d8b2] Cannot create type checker for function: JSON. Will skip its type checking
+opensearch-1  | [2026-12-21T16:53:45,403][INFO ][o.o.s.e.f.PPLFuncImpTable] [6b9edab0d8b2] Cannot create type checker for function: JSON_EXTRACT. Will skip its type checking
+opensearch-1  | [2026-12-21T16:53:45,404][INFO ][o.o.s.e.f.PPLFuncImpTable] [6b9edab0d8b2] Cannot create type checker for function: JSON_KEYS. Will skip its type checking
+opensearch-1  | [2026-12-21T16:53:45,404][INFO ][o.o.s.e.f.PPLFuncImpTable] [6b9edab0d8b2] Cannot create type checker for function: JSON_SET. Will skip its type checking
+opensearch-1  | [2026-12-21T16:53:45,404][INFO ][o.o.s.e.f.PPLFuncImpTable] [6b9edab0d8b2] Cannot create type checker for function: JSON_DELETE. Will skip its type checking
+opensearch-1  | [2026-12-21T16:53:45,404][INFO ][o.o.s.e.f.PPLFuncImpTable] [6b9edab0d8b2] Cannot create type checker for function: JSON_APPEND. Will skip its type checking
+opensearch-1  | [2026-12-21T16:53:45,404][INFO ][o.o.s.e.f.PPLFuncImpTable] [6b9edab0d8b2] Cannot create type checker for function: JSON_EXTEND. Will skip its type checking
+opensearch-1  | [2026-12-21T16:53:45,588][INFO ][o.o.p.i.c.s.QueryInsightsService] [6b9edab0d8b2] Setting query insights index template priority to [1847]
+opensearch-1  | [2026-12-21T16:53:45,896][INFO ][o.o.r.m.c.i.SdkClientFactory] [6b9edab0d8b2] Using local opensearch cluster as metadata store.
+opensearch-1  | [2026-12-21T16:53:45,917][INFO ][o.o.m.b.MLCircuitBreakerService] [6b9edab0d8b2] Registered ML memory breaker.
+opensearch-1  | [2026-12-21T16:53:45,918][INFO ][o.o.m.b.MLCircuitBreakerService] [6b9edab0d8b2] Registered ML disk breaker.
+opensearch-1  | [2026-12-21T16:53:45,918][INFO ][o.o.m.b.MLCircuitBreakerService] [6b9edab0d8b2] Registered ML native memory breaker.
+opensearch-1  | [2026-12-21T16:53:46,010][INFO ][o.r.Reflections          ] [6b9edab0d8b2] Reflections took 44 ms to scan 1 urls, producing 31 keys and 80 values 
+opensearch-1  | [2026-12-21T16:53:46,030][INFO ][o.r.Reflections          ] [6b9edab0d8b2] Reflections took 1 ms to scan 1 urls, producing 3 keys and 5 values 
+opensearch-1  | [2026-12-21T16:53:46,618][INFO ][o.o.t.NettyAllocator     ] [6b9edab0d8b2] creating NettyAllocator with the following configs: [name=opensearch_configured, chunk_size=512kb, suggested_max_allocation_size=512kb, factors={opensearch.unsafe.use_netty_default_chunk_and_page_size=false, g1gc_enabled=true, g1gc_region_size=2mb}]
+opensearch-1  | [2026-12-21T16:53:46,717][INFO ][o.o.d.DiscoveryModule    ] [6b9edab0d8b2] using discovery type [single-node] and seed hosts providers [settings]
+opensearch-1  | [2026-12-21T16:53:47,211][WARN ][o.o.g.DanglingIndicesState] [6b9edab0d8b2] gateway.auto_import_dangling_indices is disabled, dangling indices will not be automatically detected or imported and must be managed manually
+opensearch-1  | [2026-12-21T16:53:47,851][INFO ][o.o.p.h.c.PerformanceAnalyzerConfigAction] [6b9edab0d8b2] PerformanceAnalyzer Enabled: false
+opensearch-1  | [2026-12-21T16:53:47,881][INFO ][o.o.n.Node               ] [6b9edab0d8b2] initialized
+opensearch-1  | [2026-12-21T16:53:47,882][INFO ][o.o.n.Node               ] [6b9edab0d8b2] starting ...
+opensearch-1  | [2026-12-21T16:53:47,936][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [windows_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,937][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [waf_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,937][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [vpcflow_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,937][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [test_windows_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,937][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [s3_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,938][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [others_web_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,938][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [others_proxy_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,938][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [others_macos_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,938][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [others_compliance_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,938][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [others_cloud_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,939][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [others_apt_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,939][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [others_application_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,939][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [okta_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,939][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [network_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,940][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [netflow_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,940][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [m365_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,940][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [linux_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,940][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [gworkspace_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,940][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [github_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,940][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [dns_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,941][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [cloudtrail_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,941][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [azure_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,941][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [apache_access_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:47,941][INFO ][o.o.s.l.BuiltinLogTypeLoader] [6b9edab0d8b2] Loaded [ad_ldap_logtype.json] log type
+opensearch-1  | [2026-12-21T16:53:48,068][INFO ][o.o.t.TransportService   ] [6b9edab0d8b2] publish_address {172.18.0.3:9300}, bound_addresses {[::]:9300}
+opensearch-1  | [2026-12-21T16:53:48,069][INFO ][o.o.t.TransportService   ] [6b9edab0d8b2] Remote clusters initialized successfully.
+opensearch-1  | [2026-12-21T16:53:48,231][INFO ][o.o.c.c.Coordinator      ] [6b9edab0d8b2] setting initial configuration to VotingConfiguration{PtZpz8otSwOQGL-7juX3KQ}
+opensearch-1  | [2026-12-21T16:53:48,388][INFO ][o.o.c.s.ClusterManagerService] [6b9edab0d8b2] Tasks batched with key: org.opensearch.cluster.coordination.JoinHelper, count:3 and sample tasks: elected-as-cluster-manager ([1] nodes joined)[{6b9edab0d8b2}{PtZpz8otSwOQGL-7juX3KQ}{Ge_NcL90SPiaX7YVpuXsZw}{172.18.0.3}{172.18.0.3:9300}{dimr}{shard_indexing_pressure_enabled=true} elect leader, _BECOME_CLUSTER_MANAGER_TASK_, _FINISH_ELECTION_], term: 1, version: 1, delta: cluster-manager node changed {previous [], current [{6b9edab0d8b2}{PtZpz8otSwOQGL-7juX3KQ}{Ge_NcL90SPiaX7YVpuXsZw}{172.18.0.3}{172.18.0.3:9300}{dimr}{shard_indexing_pressure_enabled=true}]}
+opensearch-1  | [2026-12-21T16:53:48,419][INFO ][o.o.c.c.CoordinationState] [6b9edab0d8b2] cluster UUID set to [rJGO9paVQC-RD_PnVD5Wyw]
+opensearch-1  | [2026-12-21T16:53:48,440][INFO ][o.o.c.s.ClusterApplierService] [6b9edab0d8b2] cluster-manager node changed {previous [], current [{6b9edab0d8b2}{PtZpz8otSwOQGL-7juX3KQ}{Ge_NcL90SPiaX7YVpuXsZw}{172.18.0.3}{172.18.0.3:9300}{dimr}{shard_indexing_pressure_enabled=true}]}, term: 1, version: 1, reason: Publication{term=1, version=1}
+opensearch-1  | [2026-12-21T16:53:48,445][INFO ][o.o.t.i.IndexManagement  ] [6b9edab0d8b2] Candidate custom result indices are empty.
+opensearch-1  | [2026-12-21T16:53:48,446][INFO ][o.o.t.i.IndexManagement  ] [6b9edab0d8b2] Candidate custom result indices are empty.
+opensearch-1  | [2026-12-21T16:53:48,446][INFO ][o.o.t.c.ClusterEventListener] [6b9edab0d8b2] Cluster is not recovered yet.
+opensearch-1  | [2026-12-21T16:53:48,479][INFO ][o.o.i.i.ManagedIndexCoordinator] [6b9edab0d8b2] Cache cluster manager node onClusterManager time: 1797872028478
+opensearch-1  | [2026-12-21T16:53:48,484][WARN ][o.o.p.c.s.h.ConfigOverridesClusterSettingHandler] [6b9edab0d8b2] Config override setting update called with empty string. Ignoring.
+opensearch-1  | [2026-12-21T16:53:48,489][INFO ][o.o.d.PeerFinder         ] [6b9edab0d8b2] setting findPeersInterval to [1s] as node commission status = [true] for local node [{6b9edab0d8b2}{PtZpz8otSwOQGL-7juX3KQ}{Ge_NcL90SPiaX7YVpuXsZw}{172.18.0.3}{172.18.0.3:9300}{dimr}{shard_indexing_pressure_enabled=true}]
+opensearch-1  | [2026-12-21T16:53:48,500][INFO ][o.o.h.AbstractHttpServerTransport] [6b9edab0d8b2] publish_address {172.18.0.3:9200}, bound_addresses {[::]:9200}
+opensearch-1  | [2026-12-21T16:53:48,500][INFO ][o.o.n.Node               ] [6b9edab0d8b2] started
+opensearch-1  | [2026-12-21T16:53:48,502][INFO ][o.o.s.OpenSearchSecurityPlugin] [6b9edab0d8b2] 0 OpenSearch Security modules loaded so far: []
+opensearch-1  | [2026-12-21T16:53:48,511][INFO ][o.o.t.c.HashRing         ] [6b9edab0d8b2] Node added: [PtZpz8otSwOQGL-7juX3KQ]
+opensearch-1  | [2026-12-21T16:53:48,515][INFO ][o.o.t.c.HashRing         ] [6b9edab0d8b2] Add data node to version hash ring: PtZpz8otSwOQGL-7juX3KQ
+opensearch-1  | [2026-12-21T16:53:48,516][INFO ][o.o.t.c.HashRing         ] [6b9edab0d8b2] All nodes with known version: {PtZpz8otSwOQGL-7juX3KQ=ADNodeInfo{version=3.1.0, isEligibleDataNode=true}}
+opensearch-1  | [2026-12-21T16:53:48,517][INFO ][o.o.t.c.HashRing         ] [6b9edab0d8b2] Rebuild hash ring for realtime with cooldown, nodeChangeEvents size 0
+opensearch-1  | [2026-12-21T16:53:48,517][INFO ][o.o.t.c.HashRing         ] [6b9edab0d8b2] Build version hash ring successfully
+opensearch-1  | [2026-12-21T16:53:48,517][INFO ][o.o.t.c.ADDataMigrator   ] [6b9edab0d8b2] Start migrating AD data
+opensearch-1  | [2026-12-21T16:53:48,518][INFO ][o.o.t.c.ADDataMigrator   ] [6b9edab0d8b2] AD job index doesn't exist, no need to migrate
+opensearch-1  | [2026-12-21T16:53:48,518][INFO ][o.o.t.c.ClusterEventListener] [6b9edab0d8b2] Init version hash ring successfully
+opensearch-1  | [2026-12-21T16:53:48,538][INFO ][o.o.c.s.ClusterManagerTaskThrottler] [6b9edab0d8b2] Starting cluster manager throttling as all nodes are higher than or equal to 2.5.0
+opensearch-1  | [2026-12-21T16:53:48,539][INFO ][o.o.g.GatewayService     ] [6b9edab0d8b2] recovered [0] indices into cluster_state
+opensearch-1  | [2026-12-21T16:53:48,563][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[.opensearch-sap-log-types-config/m604yHQvT32Ut4Y2aAaqJw]
+opensearch-1  | [2026-12-21T16:53:48,668][INFO ][o.o.c.m.MetadataCreateIndexService] [6b9edab0d8b2] [.opensearch-sap-log-types-config] creating index, cause [auto(sap-logtype api)], templates [], shards [1]/[1]
+opensearch-1  | [2026-12-21T16:53:48,674][INFO ][o.o.c.r.a.AllocationService] [6b9edab0d8b2] updating number_of_replicas to [0] for indices [.opensearch-sap-log-types-config]
+opensearch-1  | [2026-12-21T16:53:48,712][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[.opensearch-sap-log-types-config/m604yHQvT32Ut4Y2aAaqJw]
+opensearch-1  | [2026-12-21T16:53:48,862][INFO ][o.o.c.r.a.AllocationService] [6b9edab0d8b2] Cluster health status changed from [YELLOW] to [GREEN] (reason: [shards started [[.opensearch-sap-log-types-config][0]]]).
+opensearch-1  | [2026-12-21T16:53:48,887][INFO ][o.o.s.l.LogTypeService   ] [6b9edab0d8b2] Loading builtin types!
+opensearch-1  | [2026-12-21T16:53:48,889][INFO ][o.o.s.l.LogTypeService   ] [6b9edab0d8b2] Indexing [432] fieldMappingDocs from logTypes: 24
+opensearch-1  | [2026-12-21T16:53:48,958][INFO ][o.o.s.l.LogTypeService   ] [6b9edab0d8b2] Indexing [432] fieldMappingDocs
+opensearch-1  | [2026-12-21T16:53:48,991][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[.opensearch-sap-log-types-config/m604yHQvT32Ut4Y2aAaqJw]
+opensearch-1  | [2026-12-21T16:53:48,998][INFO ][o.o.c.m.MetadataMappingService] [6b9edab0d8b2] [.opensearch-sap-log-types-config/m604yHQvT32Ut4Y2aAaqJw] update_mapping [_doc]
+opensearch-1  | [2026-12-21T16:53:49,043][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[.opensearch-sap-log-types-config/m604yHQvT32Ut4Y2aAaqJw]
+opensearch-1  | [2026-12-21T16:53:49,048][INFO ][o.o.c.m.MetadataMappingService] [6b9edab0d8b2] [.opensearch-sap-log-types-config/m604yHQvT32Ut4Y2aAaqJw] update_mapping [_doc]
+opensearch-1  | [2026-12-21T16:53:49,281][INFO ][o.o.s.l.LogTypeService   ] [6b9edab0d8b2] Loaded [432] field mapping docs successfully!
+opensearch-1  | [2026-12-21T16:53:49,294][INFO ][o.o.s.l.LogTypeService   ] [6b9edab0d8b2] Indexing [23] customLogTypes
+opensearch-1  | [2026-12-21T16:53:49,322][INFO ][o.o.s.l.LogTypeService   ] [6b9edab0d8b2] Loaded [23] customLogType docs successfully!
+opensearch-1  | [2026-12-21T16:53:49,323][INFO ][o.o.s.SecurityAnalyticsPlugin] [6b9edab0d8b2] LogType config index successfully created and builtin log types loaded
+opensearch-1  | [2026-12-21T16:53:49,488][INFO ][o.o.s.i.DetectorIndexManagementService] [6b9edab0d8b2] info deleteOldIndices
+opensearch-1  | [2026-12-21T16:53:49,491][INFO ][o.o.s.i.DetectorIndexManagementService] [6b9edab0d8b2] No Old Correlation Indices to delete
+opensearch-1  | [2026-12-21T16:53:49,490][INFO ][o.o.s.l.LogTypeService   ] [6b9edab0d8b2] Indexing [23] customLogTypes
+opensearch-1  | [2026-12-21T16:53:49,491][INFO ][o.o.s.i.DetectorIndexManagementService] [6b9edab0d8b2] info deleteOldIndices
+opensearch-1  | [2026-12-21T16:53:49,491][INFO ][o.o.s.i.DetectorIndexManagementService] [6b9edab0d8b2] No Old IOC Findings Indices to delete
+opensearch-1  | [2026-12-21T16:53:49,500][INFO ][o.o.s.l.LogTypeService   ] [6b9edab0d8b2] Indexing [23] customLogTypes
+opensearch-1  | [2026-12-21T16:53:49,550][INFO ][o.o.s.l.LogTypeService   ] [6b9edab0d8b2] Loaded [23] customLogType docs successfully!
+opensearch-1  | [2026-12-21T16:53:49,563][INFO ][o.o.s.l.LogTypeService   ] [6b9edab0d8b2] Loaded [23] customLogType docs successfully!
+opensearch-1  | [2026-12-21T16:53:49,619][INFO ][o.o.s.i.DetectorIndexManagementService] [6b9edab0d8b2] info deleteOldIndices
+opensearch-1  | [2026-12-21T16:53:49,619][INFO ][o.o.s.i.DetectorIndexManagementService] [6b9edab0d8b2] No Old Finding Indices to delete
+opensearch-1  | [2026-12-21T16:53:58,483][INFO ][o.o.m.a.MLModelAutoReDeployer] [6b9edab0d8b2] Index not found, not performing auto reloading!
+opensearch-1  | [2026-12-21T16:53:58,483][INFO ][o.o.m.c.MLCommonsClusterManagerEventListener] [6b9edab0d8b2] Starting ML sync up job...
+opensearch-1  | [2026-12-21T16:53:58,764][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[users/g8EtPSZ8TWW5rUOJck7ysw]
+opensearch-1  | [2026-12-21T16:53:58,768][INFO ][o.o.c.m.MetadataCreateIndexService] [6b9edab0d8b2] [users] creating index, cause [api], templates [], shards [1]/[0]
+opensearch-1  | [2026-12-21T16:53:58,791][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[users/g8EtPSZ8TWW5rUOJck7ysw]
+opensearch-1  | [2026-12-21T16:53:58,830][INFO ][o.o.c.r.a.AllocationService] [6b9edab0d8b2] Cluster health status changed from [YELLOW] to [GREEN] (reason: [shards started [[users][0]]]).
+opensearch-1  | [2026-12-21T16:53:58,856][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[orders/mT49tvz5SBqiMkWaJUaHqg]
+opensearch-1  | [2026-12-21T16:53:58,858][INFO ][o.o.c.m.MetadataCreateIndexService] [6b9edab0d8b2] [orders] creating index, cause [api], templates [], shards [1]/[0]
+opensearch-1  | [2026-12-21T16:53:58,876][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[orders/mT49tvz5SBqiMkWaJUaHqg]
+opensearch-1  | [2026-12-21T16:53:58,914][INFO ][o.o.c.r.a.AllocationService] [6b9edab0d8b2] Cluster health status changed from [YELLOW] to [GREEN] (reason: [shards started [[orders][0]]]).
+opensearch-1  | [2026-12-21T16:53:58,941][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[products/U9ZsohTySTuvY6TSJpnVAQ]
+opensearch-1  | [2026-12-21T16:53:58,961][INFO ][o.o.c.m.MetadataCreateIndexService] [6b9edab0d8b2] [products] creating index, cause [api], templates [], shards [1]/[0]
+opensearch-1  | [2026-12-21T16:53:58,984][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[products/U9ZsohTySTuvY6TSJpnVAQ]
+opensearch-1  | [2026-12-21T16:53:59,023][INFO ][o.o.c.r.a.AllocationService] [6b9edab0d8b2] Cluster health status changed from [YELLOW] to [GREEN] (reason: [shards started [[products][0]]]).
+opensearch-1  | [2026-12-21T16:54:08,485][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:54:08,487][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[.plugins-ml-config/5FpC7U5wR8KXLS-oPOg9Qg]
+opensearch-1  | [2026-12-21T16:54:08,493][INFO ][o.o.c.m.MetadataCreateIndexService] [6b9edab0d8b2] [.plugins-ml-config] creating index, cause [api], templates [], shards [1]/[1]
+opensearch-1  | [2026-12-21T16:54:08,494][INFO ][o.o.c.r.a.AllocationService] [6b9edab0d8b2] updating number_of_replicas to [0] for indices [.plugins-ml-config]
+opensearch-1  | [2026-12-21T16:54:08,522][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[.plugins-ml-config/5FpC7U5wR8KXLS-oPOg9Qg]
+opensearch-1  | [2026-12-21T16:54:08,571][INFO ][o.o.c.r.a.AllocationService] [6b9edab0d8b2] Cluster health status changed from [YELLOW] to [GREEN] (reason: [shards started [[.plugins-ml-config][0]]]).
+opensearch-1  | [2026-12-21T16:54:08,596][INFO ][o.o.m.e.i.MLIndicesHandler] [6b9edab0d8b2] create index:.plugins-ml-config
+opensearch-1  | [2026-12-21T16:54:08,630][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] ML configuration initialized successfully
+opensearch-1  | [2026-12-21T16:54:18,487][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:54:28,487][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:54:38,486][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:54:48,487][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:54:58,487][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:55:00,609][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[validate-template-t9mk-wjiqjaysh0nmtxpaw/nGNi1Ws8Rdqil30J1BYVEg]
+opensearch-1  | [2026-12-21T16:55:00,616][INFO ][o.o.c.m.MetadataIndexTemplateService] [6b9edab0d8b2] adding index template [query_insights_top_queries_template] for index patterns [top_queries-*]
+opensearch-1  | [2026-12-21T16:55:00,640][INFO ][o.o.p.i.c.e.LocalIndexExporter] [6b9edab0d8b2] Successfully created or updated template [query_insights_top_queries_template] with priority 1847
+opensearch-1  | [2026-12-21T16:55:00,642][INFO ][o.o.p.i.c.e.LocalIndexExporter] [6b9edab0d8b2] Successfully created or updated template [query_insights_top_queries_template] with priority 1847
+opensearch-1  | [2026-12-21T16:55:00,642][INFO ][o.o.p.i.c.e.LocalIndexExporter] [6b9edab0d8b2] Successfully created or updated template [query_insights_top_queries_template] with priority 1847
+opensearch-1  | [2026-12-21T16:55:00,644][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T16:55:00,649][INFO ][o.o.c.m.MetadataCreateIndexService] [6b9edab0d8b2] [top_queries-2026.12.21-19104] creating index, cause [api], templates [query_insights_top_queries_template], shards [1]/[1]
+opensearch-1  | [2026-12-21T16:55:00,650][INFO ][o.o.c.r.a.AllocationService] [6b9edab0d8b2] updating number_of_replicas to [0] for indices [top_queries-2026.12.21-19104]
+opensearch-1  | [2026-12-21T16:55:00,669][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T16:55:00,721][INFO ][o.o.c.r.a.AllocationService] [6b9edab0d8b2] Cluster health status changed from [YELLOW] to [GREEN] (reason: [shards started [[top_queries-2026.12.21-19104][0]]]).
+opensearch-1  | [2026-12-21T16:55:00,761][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T16:55:00,767][INFO ][o.o.c.m.MetadataMappingService] [6b9edab0d8b2] [top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw] update_mapping [_doc]
+opensearch-1  | [2026-12-21T16:55:00,801][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T16:55:00,812][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T16:55:00,816][INFO ][o.o.c.m.MetadataMappingService] [6b9edab0d8b2] [top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw] update_mapping [_doc]
+opensearch-1  | [2026-12-21T16:55:00,861][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T16:55:00,869][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T16:55:00,875][INFO ][o.o.c.m.MetadataMappingService] [6b9edab0d8b2] [top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw] update_mapping [_doc]
+opensearch-1  | [2026-12-21T16:55:00,909][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T16:55:08,486][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:55:18,487][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:55:28,487][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:55:38,486][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:55:48,487][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:55:58,487][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:56:08,486][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:56:18,487][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:56:28,487][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:56:38,486][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:56:48,486][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:56:54,716][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[users/g8EtPSZ8TWW5rUOJck7ysw]
+opensearch-1  | [2026-12-21T16:56:54,720][INFO ][o.o.c.s.IndexScopedSettings] [6b9edab0d8b2] [users] updating [index.refresh_interval] from [-1] to [1s]
+opensearch-1  | [2026-12-21T16:56:54,739][INFO ][o.o.c.s.IndexScopedSettings] [6b9edab0d8b2] [users] updating [index.refresh_interval] from [-1] to [1s]
+opensearch-1  | [2026-12-21T16:56:54,747][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[orders/mT49tvz5SBqiMkWaJUaHqg]
+opensearch-1  | [2026-12-21T16:56:54,748][INFO ][o.o.c.s.IndexScopedSettings] [6b9edab0d8b2] [orders] updating [index.refresh_interval] from [-1] to [1s]
+opensearch-1  | [2026-12-21T16:56:54,767][INFO ][o.o.c.s.IndexScopedSettings] [6b9edab0d8b2] [orders] updating [index.refresh_interval] from [-1] to [1s]
+opensearch-1  | [2026-12-21T16:56:54,772][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[products/U9ZsohTySTuvY6TSJpnVAQ]
+opensearch-1  | [2026-12-21T16:56:54,774][INFO ][o.o.c.s.IndexScopedSettings] [6b9edab0d8b2] [products] updating [index.refresh_interval] from [-1] to [1s]
+opensearch-1  | [2026-12-21T16:56:54,793][INFO ][o.o.c.s.IndexScopedSettings] [6b9edab0d8b2] [products] updating [index.refresh_interval] from [-1] to [1s]
+opensearch-1  | [2026-12-21T16:56:58,487][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:57:08,486][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:57:18,486][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:57:28,487][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:57:38,485][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:57:48,486][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:57:58,486][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:58:08,485][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:58:18,486][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:58:28,486][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:58:38,485][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:58:48,211][INFO ][o.o.j.s.JobSweeper       ] [6b9edab0d8b2] Running full sweep
+opensearch-1  | [2026-12-21T16:58:48,466][INFO ][o.o.i.i.PluginVersionSweepCoordinator] [6b9edab0d8b2] Canceling sweep ism plugin version job
+opensearch-1  | [2026-12-21T16:58:48,485][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:58:58,486][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:59:08,484][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:59:18,484][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:59:28,485][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:59:38,484][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:59:48,484][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T16:59:58,485][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:00:00,629][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T17:00:00,635][INFO ][o.o.c.m.MetadataMappingService] [6b9edab0d8b2] [top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw] update_mapping [_doc]
+opensearch-1  | [2026-12-21T17:00:00,664][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T17:00:00,673][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T17:00:00,678][INFO ][o.o.c.m.MetadataMappingService] [6b9edab0d8b2] [top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw] update_mapping [_doc]
+opensearch-1  | [2026-12-21T17:00:00,713][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T17:00:00,718][INFO ][o.o.c.m.MetadataMappingService] [6b9edab0d8b2] [top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw] update_mapping [_doc]
+opensearch-1  | [2026-12-21T17:00:00,720][INFO ][o.o.c.m.MetadataMappingService] [6b9edab0d8b2] [top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw] update_mapping [_doc]
+opensearch-1  | [2026-12-21T17:00:00,754][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T17:00:00,759][INFO ][o.o.c.m.MetadataMappingService] [6b9edab0d8b2] [top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw] update_mapping [_doc]
+opensearch-1  | [2026-12-21T17:00:00,804][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T17:00:00,810][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T17:00:00,818][INFO ][o.o.c.m.MetadataMappingService] [6b9edab0d8b2] [top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw] update_mapping [_doc]
+opensearch-1  | [2026-12-21T17:00:00,856][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T17:00:00,861][INFO ][o.o.c.m.MetadataMappingService] [6b9edab0d8b2] [top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw] update_mapping [_doc]
+opensearch-1  | [2026-12-21T17:00:00,897][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T17:00:00,905][INFO ][o.o.p.PluginsService     ] [6b9edab0d8b2] PluginService:onIndexModule index:[top_queries-2026.12.21-19104/FfHEH6BXSf2aH67uFqYZVw]
+opensearch-1  | [2026-12-21T17:00:08,483][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:00:18,483][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:00:28,484][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:00:38,482][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:00:48,483][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:00:58,483][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:01:08,483][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:01:18,483][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:01:28,484][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:01:38,483][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:01:48,483][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:01:58,483][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:02:08,482][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:02:18,482][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:02:28,482][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:02:38,481][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found
+opensearch-1  | [2026-12-21T17:02:48,481][INFO ][o.o.m.c.MLSyncUpCron     ] [6b9edab0d8b2] Skipping sync up job - ML model index not found

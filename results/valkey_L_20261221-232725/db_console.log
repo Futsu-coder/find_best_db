@@ -1,0 +1,114 @@
+﻿valkey-1  | 7:M 21 Dec 2026 16:27:31.526 * oO0OoO0OoO0Oo Valkey is starting oO0OoO0OoO0Oo
+valkey-1  | 7:M 21 Dec 2026 16:27:31.527 * Valkey version=8.1.13, bits=64, commit=00000000, modified=0, pid=7, just started
+valkey-1  | 7:M 21 Dec 2026 16:27:31.527 * Configuration loaded
+valkey-1  | 7:M 21 Dec 2026 16:27:31.527 * monotonic clock: POSIX clock_gettime
+valkey-1  | 7:M 21 Dec 2026 16:27:31.528 * Running mode=standalone, port=6379.
+valkey-1  | 7:M 21 Dec 2026 16:27:31.529 * Server initialized
+valkey-1  | 7:M 21 Dec 2026 16:27:31.531 * Creating AOF base file appendonly.aof.1.base.rdb on server start
+valkey-1  | 7:M 21 Dec 2026 16:27:31.533 * Creating AOF incr file appendonly.aof.1.incr.aof on server start
+valkey-1  | 7:M 21 Dec 2026 16:27:31.533 * Ready to accept connections tcp
+valkey-1  | 7:M 21 Dec 2026 16:27:44.969 * DB saved on disk
+valkey-1  | 7:M 21 Dec 2026 16:27:50.005 * Starting automatic rewriting of AOF on 6750834500% growth
+valkey-1  | 7:M 21 Dec 2026 16:27:50.011 * Creating AOF incr file appendonly.aof.2.incr.aof on background rewrite
+valkey-1  | 7:M 21 Dec 2026 16:27:50.012 * Background append only file rewriting started by pid 18
+valkey-1  | 18:C 21 Dec 2026 16:27:50.202 * Successfully created the temporary AOF base file temp-rewriteaof-bg-18.aof
+valkey-1  | 18:C 21 Dec 2026 16:27:50.203 * Fork CoW for AOF rewrite: current 8 MB, peak 8 MB, average 4 MB
+valkey-1  | 7:M 21 Dec 2026 16:27:50.213 * Background AOF rewrite terminated with success
+valkey-1  | 7:M 21 Dec 2026 16:27:50.214 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-18.aof into appendonly.aof.2.base.rdb
+valkey-1  | 7:M 21 Dec 2026 16:27:50.216 * Removing the history file appendonly.aof.1.incr.aof in the background
+valkey-1  | 7:M 21 Dec 2026 16:27:50.216 * Removing the history file appendonly.aof.1.base.rdb in the background
+valkey-1  | 7:M 21 Dec 2026 16:27:50.221 * Background AOF rewrite finished successfully
+valkey-1  | 7:M 21 Dec 2026 16:27:53.645 * Starting automatic rewriting of AOF on 101% growth
+valkey-1  | 7:M 21 Dec 2026 16:27:53.648 * Creating AOF incr file appendonly.aof.3.incr.aof on background rewrite
+valkey-1  | 7:M 21 Dec 2026 16:27:53.650 * Background append only file rewriting started by pid 20
+valkey-1  | 20:C 21 Dec 2026 16:27:53.972 * Successfully created the temporary AOF base file temp-rewriteaof-bg-20.aof
+valkey-1  | 20:C 21 Dec 2026 16:27:53.974 * Fork CoW for AOF rewrite: current 11 MB, peak 11 MB, average 6 MB
+valkey-1  | 7:M 21 Dec 2026 16:27:54.052 * Background AOF rewrite terminated with success
+valkey-1  | 7:M 21 Dec 2026 16:27:54.052 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-20.aof into appendonly.aof.3.base.rdb
+valkey-1  | 7:M 21 Dec 2026 16:27:54.055 * Removing the history file appendonly.aof.2.incr.aof in the background
+valkey-1  | 7:M 21 Dec 2026 16:27:54.055 * Removing the history file appendonly.aof.2.base.rdb in the background
+valkey-1  | 7:M 21 Dec 2026 16:27:54.058 * Background AOF rewrite finished successfully
+valkey-1  | 7:M 21 Dec 2026 16:27:56.780 * Starting automatic rewriting of AOF on 103% growth
+valkey-1  | 7:M 21 Dec 2026 16:27:56.784 * Creating AOF incr file appendonly.aof.4.incr.aof on background rewrite
+valkey-1  | 7:M 21 Dec 2026 16:27:56.787 * Background append only file rewriting started by pid 21
+valkey-1  | 21:C 21 Dec 2026 16:27:57.520 * Successfully created the temporary AOF base file temp-rewriteaof-bg-21.aof
+valkey-1  | 21:C 21 Dec 2026 16:27:57.522 * Fork CoW for AOF rewrite: current 21 MB, peak 21 MB, average 10 MB
+valkey-1  | 7:M 21 Dec 2026 16:27:57.592 * Background AOF rewrite terminated with success
+valkey-1  | 7:M 21 Dec 2026 16:27:57.592 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-21.aof into appendonly.aof.4.base.rdb
+valkey-1  | 7:M 21 Dec 2026 16:27:57.594 * Removing the history file appendonly.aof.3.incr.aof in the background
+valkey-1  | 7:M 21 Dec 2026 16:27:57.594 * Removing the history file appendonly.aof.3.base.rdb in the background
+valkey-1  | 7:M 21 Dec 2026 16:27:57.597 * Background AOF rewrite finished successfully
+valkey-1  | 7:M 21 Dec 2026 16:28:11.802 * Starting automatic rewriting of AOF on 100% growth
+valkey-1  | 7:M 21 Dec 2026 16:28:11.813 * Creating AOF incr file appendonly.aof.5.incr.aof on background rewrite
+valkey-1  | 7:M 21 Dec 2026 16:28:11.817 * Background append only file rewriting started by pid 22
+valkey-1  | 22:C 21 Dec 2026 16:28:13.335 * Successfully created the temporary AOF base file temp-rewriteaof-bg-22.aof
+valkey-1  | 22:C 21 Dec 2026 16:28:13.339 * Fork CoW for AOF rewrite: current 45 MB, peak 45 MB, average 29 MB
+valkey-1  | 7:M 21 Dec 2026 16:28:13.424 * Background AOF rewrite terminated with success
+valkey-1  | 7:M 21 Dec 2026 16:28:13.424 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-22.aof into appendonly.aof.5.base.rdb
+valkey-1  | 7:M 21 Dec 2026 16:28:13.429 * Removing the history file appendonly.aof.4.incr.aof in the background
+valkey-1  | 7:M 21 Dec 2026 16:28:13.429 * Removing the history file appendonly.aof.4.base.rdb in the background
+valkey-1  | 7:M 21 Dec 2026 16:28:13.433 * Background AOF rewrite finished successfully
+valkey-1  | 7:M 21 Dec 2026 16:28:36.175 * Starting automatic rewriting of AOF on 100% growth
+valkey-1  | 7:M 21 Dec 2026 16:28:36.180 * Creating AOF incr file appendonly.aof.6.incr.aof on background rewrite
+valkey-1  | 7:M 21 Dec 2026 16:28:36.187 * Background append only file rewriting started by pid 23
+valkey-1  | 23:C 21 Dec 2026 16:28:38.742 * Successfully created the temporary AOF base file temp-rewriteaof-bg-23.aof
+valkey-1  | 23:C 21 Dec 2026 16:28:38.747 * Fork CoW for AOF rewrite: current 51 MB, peak 51 MB, average 38 MB
+valkey-1  | 7:M 21 Dec 2026 16:28:38.801 * Background AOF rewrite terminated with success
+valkey-1  | 7:M 21 Dec 2026 16:28:38.801 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-23.aof into appendonly.aof.6.base.rdb
+valkey-1  | 7:M 21 Dec 2026 16:28:38.805 * Removing the history file appendonly.aof.5.incr.aof in the background
+valkey-1  | 7:M 21 Dec 2026 16:28:38.805 * Removing the history file appendonly.aof.5.base.rdb in the background
+valkey-1  | 7:M 21 Dec 2026 16:28:38.813 * Background AOF rewrite finished successfully
+valkey-1  | 7:M 21 Dec 2026 16:28:45.097 * 10000 changes in 60 seconds. Saving...
+valkey-1  | 7:M 21 Dec 2026 16:28:45.105 * Background saving started by pid 24
+valkey-1  | 24:C 21 Dec 2026 16:28:48.047 * DB saved on disk
+valkey-1  | 24:C 21 Dec 2026 16:28:48.053 * Fork CoW for RDB: current 90 MB, peak 90 MB, average 63 MB
+valkey-1  | 7:M 21 Dec 2026 16:28:48.123 * Background saving terminated with success
+valkey-1  | 7:M 21 Dec 2026 16:29:19.210 * Starting automatic rewriting of AOF on 100% growth
+valkey-1  | 7:M 21 Dec 2026 16:29:19.213 * Creating AOF incr file appendonly.aof.7.incr.aof on background rewrite
+valkey-1  | 7:M 21 Dec 2026 16:29:19.224 * Background append only file rewriting started by pid 25
+valkey-1  | 25:C 21 Dec 2026 16:29:23.450 * Successfully created the temporary AOF base file temp-rewriteaof-bg-25.aof
+valkey-1  | 25:C 21 Dec 2026 16:29:23.459 * Fork CoW for AOF rewrite: current 88 MB, peak 88 MB, average 71 MB
+valkey-1  | 7:M 21 Dec 2026 16:29:23.551 * Background AOF rewrite terminated with success
+valkey-1  | 7:M 21 Dec 2026 16:29:23.551 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-25.aof into appendonly.aof.7.base.rdb
+valkey-1  | 7:M 21 Dec 2026 16:29:23.557 * Removing the history file appendonly.aof.6.incr.aof in the background
+valkey-1  | 7:M 21 Dec 2026 16:29:23.557 * Removing the history file appendonly.aof.6.base.rdb in the background
+valkey-1  | 7:M 21 Dec 2026 16:29:23.563 * Background AOF rewrite finished successfully
+valkey-1  | 7:M 21 Dec 2026 16:29:49.020 * 10000 changes in 60 seconds. Saving...
+valkey-1  | 7:M 21 Dec 2026 16:29:49.034 * Background saving started by pid 26
+valkey-1  | 26:C 21 Dec 2026 16:29:54.375 * DB saved on disk
+valkey-1  | 26:C 21 Dec 2026 16:29:54.385 * Fork CoW for RDB: current 161 MB, peak 161 MB, average 118 MB
+valkey-1  | 7:M 21 Dec 2026 16:29:54.464 * Background saving terminated with success
+valkey-1  | 7:M 21 Dec 2026 16:30:30.965 * Creating AOF incr file appendonly.aof.8.incr.aof on background rewrite
+valkey-1  | 7:M 21 Dec 2026 16:30:30.987 * Background append only file rewriting started by pid 27
+valkey-1  | 27:C 21 Dec 2026 16:30:37.599 * Successfully created the temporary AOF base file temp-rewriteaof-bg-27.aof
+valkey-1  | 27:C 21 Dec 2026 16:30:37.612 * Fork CoW for AOF rewrite: current 1 MB, peak 1 MB, average 1 MB
+valkey-1  | 7:M 21 Dec 2026 16:30:37.640 * Background AOF rewrite terminated with success
+valkey-1  | 7:M 21 Dec 2026 16:30:37.640 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-27.aof into appendonly.aof.8.base.rdb
+valkey-1  | 7:M 21 Dec 2026 16:30:37.643 * Removing the history file appendonly.aof.7.incr.aof in the background
+valkey-1  | 7:M 21 Dec 2026 16:30:37.643 * Removing the history file appendonly.aof.7.base.rdb in the background
+valkey-1  | 7:M 21 Dec 2026 16:30:37.646 * Background AOF rewrite finished successfully
+valkey-1  | 7:M 21 Dec 2026 16:30:55.077 * 10000 changes in 60 seconds. Saving...
+valkey-1  | 7:M 21 Dec 2026 16:30:55.092 * Background saving started by pid 34
+valkey-1  | 34:C 21 Dec 2026 16:31:02.675 * DB saved on disk
+valkey-1  | 34:C 21 Dec 2026 16:31:02.689 * Fork CoW for RDB: current 1 MB, peak 1 MB, average 1 MB
+valkey-1  | 7:M 21 Dec 2026 16:31:02.713 * Background saving terminated with success
+valkey-1  | 7:M 21 Dec 2026 16:32:03.059 * 10000 changes in 60 seconds. Saving...
+valkey-1  | 7:M 21 Dec 2026 16:32:03.080 * Background saving started by pid 35
+valkey-1  | 35:C 21 Dec 2026 16:32:10.685 * DB saved on disk
+valkey-1  | 35:C 21 Dec 2026 16:32:10.699 * Fork CoW for RDB: current 32 MB, peak 32 MB, average 17 MB
+valkey-1  | 7:M 21 Dec 2026 16:32:10.801 * Background saving terminated with success
+valkey-1  | 7:M 21 Dec 2026 16:33:11.046 * 10000 changes in 60 seconds. Saving...
+valkey-1  | 7:M 21 Dec 2026 16:33:11.063 * Background saving started by pid 36
+valkey-1  | 36:C 21 Dec 2026 16:33:18.795 * DB saved on disk
+valkey-1  | 36:C 21 Dec 2026 16:33:18.809 * Fork CoW for RDB: current 32 MB, peak 32 MB, average 17 MB
+valkey-1  | 7:M 21 Dec 2026 16:33:18.884 * Background saving terminated with success
+valkey-1  | 7:M 21 Dec 2026 16:34:19.035 * 10000 changes in 60 seconds. Saving...
+valkey-1  | 7:M 21 Dec 2026 16:34:19.054 * Background saving started by pid 37
+valkey-1  | 37:C 21 Dec 2026 16:34:26.809 * DB saved on disk
+valkey-1  | 37:C 21 Dec 2026 16:34:26.825 * Fork CoW for RDB: current 32 MB, peak 32 MB, average 17 MB
+valkey-1  | 7:M 21 Dec 2026 16:34:26.877 * Background saving terminated with success
+valkey-1  | 7:M 21 Dec 2026 16:35:27.025 * 10000 changes in 60 seconds. Saving...
+valkey-1  | 7:M 21 Dec 2026 16:35:27.047 * Background saving started by pid 38
+valkey-1  | 38:C 21 Dec 2026 16:35:34.825 * DB saved on disk
+valkey-1  | 38:C 21 Dec 2026 16:35:34.839 * Fork CoW for RDB: current 32 MB, peak 32 MB, average 17 MB
+valkey-1  | 7:M 21 Dec 2026 16:35:34.866 * Background saving terminated with success

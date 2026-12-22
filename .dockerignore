@@ -1,0 +1,9 @@
+# Keep the bench image build small (the code is mounted at runtime anyway)
+data/
+results/
+*.md
+run/
+**/__pycache__/
+.git/
+.gitignore
+.gitattributes

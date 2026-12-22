@@ -1,0 +1,258 @@
+{
+  "meta": {
+    "db": "valkey",
+    "size": "L",
+    "run_id": "valkey_L_20261221-232725",
+    "started": "2026-12-21T16:27:28+00:00",
+    "python": "3.12.16",
+    "host": "13th Gen Intel(R) Core(TM) i5-13400F | RAM 15.8 GB | Docker 29.1.3",
+    "limits": "4 CPU / 8 GB per container (size L profile)",
+    "quick": false,
+    "packages": {
+      "duckdb": "2.0.1",
+      "sqlite-vec": "0.1.9",
+      "psycopg": "3.3.10",
+      "clickhouse-connect": "1.14.0",
+      "opensearch-py": "3.2.0",
+      "qdrant-client": "1.20.1",
+      "valkey": "6.2.0",
+      "pyarrow": "26.0.1",
+      "fastembed": "0.10.0",
+      "requests": "2.34.2",
+      "sqlite_library": "3.46.1"
+    },
+    "dataset": {
+      "size": "L",
+      "counts": {
+        "users": 1000000,
+        "products": 100000,
+        "orders": 10000000
+      },
+      "products_source": "amazon",
+      "amazon_file": "meta_Musical_Instruments.jsonl",
+      "fake_embeddings": false,
+      "seed": 42,
+      "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "generated_at": "2026-12-21T15:23:10+00:00",
+      "seconds": 1397.0
+    },
+    "embedded": false,
+    "durability": "appendonly yes, appendfsync everysec (may lose up to ~1 second of data)",
+    "indexes": "key = <table>:<id> (hash)",
+    "server_version": "Valkey 8.1.13",
+    "finished": "2026-12-21T16:36:26+00:00"
+  },
+  "rounds": {
+    "E3": {
+      "name": "Cold Start",
+      "status": "ok",
+      "note": "Time from container start until the first query succeeds (empty DB, includes Docker overhead)",
+      "summary": {
+        "seconds": 4.025
+      }
+    },
+    "A1": {
+      "name": "Bulk Insert",
+      "status": "ok",
+      "partial": true,
+      "note": "pipelines of 10,000 commands; products without embeddings",
+      "summary": {
+        "rows": 11100000,
+        "load_s": 165.99,
+        "index_s": 0.0,
+        "total_s": 165.99,
+        "rows_per_sec": 66871
+      },
+      "details": {
+        "used_memory_mb": 2114.4
+      }
+    },
+    "E1": {
+      "name": "Storage Footprint",
+      "status": "ok",
+      "summary": {
+        "bytes": 2807352810,
+        "mb": 2677.3
+      }
+    },
+    "B1": {
+      "name": "Point Lookup",
+      "status": "ok",
+      "summary": {
+        "ops": 2000,
+        "wall_s": 0.159,
+        "ops_per_sec": 12565.4,
+        "p50_ms": 0.075,
+        "p95_ms": 0.1,
+        "p99_ms": 0.155,
+        "mean_ms": 0.079,
+        "planned": 2000,
+        "errors": 0,
+        "stopped_by_budget": false
+      }
+    },
+    "B2": {
+      "name": "Range / Filter",
+      "status": "unsupported",
+      "note": "a key-value store cannot filter by range without its own secondary index"
+    },
+    "B3": {
+      "name": "Aggregation",
+      "status": "unsupported"
+    },
+    "B4": {
+      "name": "JOIN",
+      "status": "unsupported"
+    },
+    "C1": {
+      "name": "Full-text Search",
+      "status": "unsupported",
+      "note": "needs the valkey-search module (not included in this round)"
+    },
+    "C2": {
+      "name": "Vector Search",
+      "status": "unsupported",
+      "note": "needs the valkey-search module (not included in this round)"
+    },
+    "A2": {
+      "name": "Single Insert",
+      "status": "ok",
+      "summary": {
+        "ops": 1000,
+        "wall_s": 0.082,
+        "ops_per_sec": 12188.8,
+        "p50_ms": 0.077,
+        "p95_ms": 0.108,
+        "p99_ms": 0.169,
+        "mean_ms": 0.082,
+        "planned": 1000,
+        "errors": 0,
+        "stopped_by_budget": false
+      }
+    },
+    "A3": {
+      "name": "Update / Delete",
+      "status": "ok",
+      "summary": {
+        "update_ops_per_sec": 15100.6,
+        "update_p50_ms": 0.063,
+        "delete_ops_per_sec": 14412.8,
+        "delete_p50_ms": 0.061,
+        "ops_per_sec": 14705.9
+      },
+      "details": {
+        "update": {
+          "ops": 500,
+          "wall_s": 0.033,
+          "ops_per_sec": 15100.6,
+          "p50_ms": 0.063,
+          "p95_ms": 0.079,
+          "p99_ms": 0.131,
+          "mean_ms": 0.066,
+          "planned": 500,
+          "errors": 0,
+          "stopped_by_budget": false
+        },
+        "delete": {
+          "ops": 500,
+          "wall_s": 0.035,
+          "ops_per_sec": 14412.8,
+          "p50_ms": 0.061,
+          "p95_ms": 0.099,
+          "p99_ms": 0.208,
+          "mean_ms": 0.069,
+          "planned": 500,
+          "errors": 0,
+          "stopped_by_budget": false
+        }
+      }
+    },
+    "D1": {
+      "name": "Concurrency",
+      "status": "ok",
+      "note": "Point lookups from many threads at once (Python threads; the client may be a bottleneck)",
+      "summary": {
+        "ops_per_sec_max_threads": 5696.3,
+        "p95_ms_max_threads": 14.794,
+        "best_ops_per_sec": 12385.5,
+        "best_threads": 1,
+        "errors": 0
+      },
+      "details": {
+        "threads_1": {
+          "ops": 185803,
+          "wall_s": 15.002,
+          "ops_per_sec": 12385.5,
+          "p50_ms": 0.075,
+          "p95_ms": 0.107,
+          "p99_ms": 0.164,
+          "mean_ms": 0.08,
+          "threads": 1,
+          "errors": 0
+        },
+        "threads_10": {
+          "ops": 84510,
+          "wall_s": 15.003,
+          "ops_per_sec": 5633.0,
+          "p50_ms": 1.682,
+          "p95_ms": 2.944,
+          "p99_ms": 3.663,
+          "mean_ms": 1.775,
+          "threads": 10,
+          "errors": 0
+        },
+        "threads_50": {
+          "ops": 85487,
+          "wall_s": 15.008,
+          "ops_per_sec": 5696.3,
+          "p50_ms": 8.563,
+          "p95_ms": 14.794,
+          "p99_ms": 18.523,
+          "mean_ms": 8.774,
+          "threads": 50,
+          "errors": 0
+        }
+      }
+    },
+    "D2": {
+      "name": "Mixed Workload 80/20",
+      "status": "ok",
+      "summary": {
+        "ops": 1686416,
+        "wall_s": 300.039,
+        "ops_per_sec": 5620.7,
+        "p50_ms": 1.69,
+        "p95_ms": 2.932,
+        "p99_ms": 3.665,
+        "mean_ms": 1.778,
+        "threads": 10,
+        "errors": 0,
+        "seconds": 300
+      }
+    },
+    "E2": {
+      "name": "Memory Usage",
+      "status": "ok",
+      "summary": {
+        "containers": {
+          "dbrunner_valkey_L_20261221-232725": {
+            "idle_mb": 52.2,
+            "peak_mb": 553.4,
+            "peak_phase": "D2",
+            "peak_cpu_pct": 153.0
+          },
+          "dbbench-valkey-1": {
+            "idle_mb": 3.9,
+            "peak_mb": 2249.7,
+            "peak_phase": "D2",
+            "peak_cpu_pct": 122.6
+          }
+        },
+        "idle_total_mb": 3.9,
+        "peak_total_mb": 2249.7,
+        "peak_phase": "D2",
+        "samples": 268
+      }
+    }
+  }
+}

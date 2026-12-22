@@ -1,0 +1,666 @@
+{
+  "meta": {
+    "db": "opensearch",
+    "size": "L",
+    "run_id": "opensearch_L_20261221-235329",
+    "started": "2026-12-21T16:53:30+00:00",
+    "python": "3.12.16",
+    "host": "13th Gen Intel(R) Core(TM) i5-13400F | RAM 15.8 GB | Docker 29.1.3",
+    "limits": "4 CPU / 8 GB per container (size L profile)",
+    "quick": false,
+    "packages": {
+      "duckdb": "2.0.1",
+      "sqlite-vec": "0.1.9",
+      "psycopg": "3.3.10",
+      "clickhouse-connect": "1.14.0",
+      "opensearch-py": "3.2.0",
+      "qdrant-client": "1.20.1",
+      "valkey": "6.2.0",
+      "pyarrow": "26.0.1",
+      "fastembed": "0.10.0",
+      "requests": "2.34.2",
+      "sqlite_library": "3.46.1"
+    },
+    "dataset": {
+      "size": "L",
+      "counts": {
+        "users": 1000000,
+        "products": 100000,
+        "orders": 10000000
+      },
+      "products_source": "amazon",
+      "amazon_file": "meta_Musical_Instruments.jsonl",
+      "fake_embeddings": false,
+      "seed": 42,
+      "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "generated_at": "2026-12-21T15:23:10+00:00",
+      "seconds": 1397.0
+    },
+    "embedded": false,
+    "durability": "default (translog durability=request, fsync on every request)",
+    "indexes": "single shard, 0 replicas; keyword status, date created_at, text description, knn_vector HNSW",
+    "server_version": "OpenSearch 3.1.0",
+    "finished": "2026-12-21T17:02:52+00:00"
+  },
+  "rounds": {
+    "E3": {
+      "name": "Cold Start",
+      "status": "ok",
+      "note": "Time from container start until the first query succeeds (empty DB, includes Docker overhead)",
+      "summary": {
+        "seconds": 14.731
+      }
+    },
+    "A1": {
+      "name": "Bulk Insert",
+      "status": "ok",
+      "note": "parallel_bulk 4 threads, refresh_interval=-1 while loading",
+      "summary": {
+        "rows": 11100000,
+        "load_s": 175.68,
+        "index_s": 0.17,
+        "total_s": 175.85,
+        "rows_per_sec": 63184
+      }
+    },
+    "E1": {
+      "name": "Storage Footprint",
+      "status": "ok",
+      "summary": {
+        "bytes": 1289369614,
+        "mb": 1229.6
+      }
+    },
+    "B1": {
+      "name": "Point Lookup",
+      "status": "ok",
+      "summary": {
+        "ops": 2000,
+        "wall_s": 1.193,
+        "ops_per_sec": 1677.0,
+        "p50_ms": 0.563,
+        "p95_ms": 0.884,
+        "p99_ms": 1.06,
+        "mean_ms": 0.596,
+        "planned": 2000,
+        "errors": 0,
+        "stopped_by_budget": false
+      }
+    },
+    "B2": {
+      "name": "Range / Filter",
+      "status": "ok",
+      "summary": {
+        "queries": 10,
+        "total_median_ms": 25.491,
+        "median_of_medians_ms": 2.567
+      },
+      "details": {
+        "b2_0": {
+          "first_ms": 112.578,
+          "median_ms": 2.704,
+          "p95_ms": 3.378,
+          "min_ms": 2.514,
+          "result": {
+            "rows": 1,
+            "hash": "9514cc34",
+            "sample": "[(27919, 15262961.01)]"
+          }
+        },
+        "b2_1": {
+          "first_ms": 25.592,
+          "median_ms": 2.249,
+          "p95_ms": 2.651,
+          "min_ms": 2.154,
+          "result": {
+            "rows": 1,
+            "hash": "e2f8ddad",
+            "sample": "[(42163, 23187283.25)]"
+          }
+        },
+        "b2_2": {
+          "first_ms": 20.114,
+          "median_ms": 2.249,
+          "p95_ms": 2.742,
+          "min_ms": 2.08,
+          "result": {
+            "rows": 1,
+            "hash": "38fa5875",
+            "sample": "[(28165, 15185473.0)]"
+          }
+        },
+        "b2_3": {
+          "first_ms": 20.818,
+          "median_ms": 2.469,
+          "p95_ms": 2.809,
+          "min_ms": 2.374,
+          "result": {
+            "rows": 1,
+            "hash": "8e085705",
+            "sample": "[(196827, 106628791.0)]"
+          }
+        },
+        "b2_4": {
+          "first_ms": 20.59,
+          "median_ms": 2.279,
+          "p95_ms": 2.803,
+          "min_ms": 2.201,
+          "result": {
+            "rows": 1,
+            "hash": "d5471350",
+            "sample": "[(42539, 23322402.48)]"
+          }
+        },
+        "b2_5": {
+          "first_ms": 16.964,
+          "median_ms": 2.988,
+          "p95_ms": 3.117,
+          "min_ms": 2.658,
+          "result": {
+            "rows": 1,
+            "hash": "7fc47965",
+            "sample": "[(28291, 15575736.39)]"
+          }
+        },
+        "b2_6": {
+          "first_ms": 14.39,
+          "median_ms": 2.754,
+          "p95_ms": 2.929,
+          "min_ms": 2.669,
+          "result": {
+            "rows": 1,
+            "hash": "2d78c96c",
+            "sample": "[(42416, 22955356.99)]"
+          }
+        },
+        "b2_7": {
+          "first_ms": 15.63,
+          "median_ms": 2.664,
+          "p95_ms": 2.86,
+          "min_ms": 2.57,
+          "result": {
+            "rows": 1,
+            "hash": "10440927",
+            "sample": "[(197496, 107577547.66)]"
+          }
+        },
+        "b2_8": {
+          "first_ms": 15.456,
+          "median_ms": 2.545,
+          "p95_ms": 3.112,
+          "min_ms": 2.195,
+          "result": {
+            "rows": 1,
+            "hash": "90787882",
+            "sample": "[(197512, 107988392.11)]"
+          }
+        },
+        "b2_9": {
+          "first_ms": 15.928,
+          "median_ms": 2.59,
+          "p95_ms": 2.628,
+          "min_ms": 2.284,
+          "result": {
+            "rows": 1,
+            "hash": "c8137fca",
+            "sample": "[(198084, 108361428.49)]"
+          }
+        }
+      }
+    },
+    "B3": {
+      "name": "Aggregation",
+      "status": "ok",
+      "partial": true,
+      "note": "aggregations; q3 uses cardinality (approximate, not exact)",
+      "summary": {
+        "queries": 4,
+        "total_median_ms": 16.252,
+        "median_of_medians_ms": 2.655
+      },
+      "details": {
+        "q1_status": {
+          "first_ms": 149.007,
+          "median_ms": 2.051,
+          "p95_ms": 3.107,
+          "min_ms": 1.758,
+          "result": {
+            "rows": 4,
+            "hash": "a09d776b",
+            "sample": "[('cancelled', 499844, 273548830.76), ('completed', 6999461, 3820573777.72)]"
+          }
+        },
+        "q2_month": {
+          "first_ms": 258.192,
+          "median_ms": 2.799,
+          "p95_ms": 4.48,
+          "min_ms": 2.535,
+          "result": {
+            "rows": 35,
+            "hash": "4fda69f5",
+            "sample": "[('2024-01', 158427401.4), ('2024-02', 148015703.48)]"
+          }
+        },
+        "q3_distinct_users": {
+          "first_ms": 164.917,
+          "median_ms": 8.89,
+          "p95_ms": 11.72,
+          "min_ms": 8.627,
+          "result": {
+            "rows": 1,
+            "hash": "cea74842",
+            "sample": "[(997739,)]"
+          }
+        },
+        "q4_top_products": {
+          "first_ms": 562.193,
+          "median_ms": 2.512,
+          "p95_ms": 3.097,
+          "min_ms": 2.242,
+          "result": {
+            "rows": 10,
+            "hash": "f07383fe",
+            "sample": "[(100000, 53099992.64), (201, 6422571.0)]"
+          }
+        }
+      }
+    },
+    "B4": {
+      "name": "JOIN",
+      "status": "unsupported",
+      "note": "OpenSearch has no JOIN"
+    },
+    "C1": {
+      "name": "Full-text Search",
+      "status": "ok",
+      "note": "match query (BM25)",
+      "summary": {
+        "queries": 20,
+        "total_median_ms": 51.493,
+        "median_of_medians_ms": 2.477,
+        "avg_hits_top10": 10.0
+      },
+      "details": {
+        "decorative": {
+          "first_ms": 21.846,
+          "median_ms": 3.825,
+          "p95_ms": 4.185,
+          "min_ms": 3.389,
+          "result": {
+            "rows": 10,
+            "hash": "b2f5b87b",
+            "sample": "[(34423,), (40801,)]"
+          }
+        },
+        "rings": {
+          "first_ms": 4.228,
+          "median_ms": 3.322,
+          "p95_ms": 3.618,
+          "min_ms": 3.198,
+          "result": {
+            "rows": 10,
+            "hash": "074429c5",
+            "sample": "[(20564,), (39603,)]"
+          }
+        },
+        "placement": {
+          "first_ms": 3.133,
+          "median_ms": 3.072,
+          "p95_ms": 3.162,
+          "min_ms": 2.99,
+          "result": {
+            "rows": 10,
+            "hash": "e8fc3083",
+            "sample": "[(33889,), (38421,)]"
+          }
+        },
+        "perform": {
+          "first_ms": 3.064,
+          "median_ms": 2.948,
+          "p95_ms": 3.984,
+          "min_ms": 2.837,
+          "result": {
+            "rows": 10,
+            "hash": "d8c7f9ec",
+            "sample": "[(15500,), (16091,)]"
+          }
+        },
+        "shine": {
+          "first_ms": 3.573,
+          "median_ms": 2.933,
+          "p95_ms": 3.003,
+          "min_ms": 2.212,
+          "result": {
+            "rows": 10,
+            "hash": "02f51264",
+            "sample": "[(20744,), (36926,)]"
+          }
+        },
+        "finger": {
+          "first_ms": 2.746,
+          "median_ms": 2.512,
+          "p95_ms": 2.884,
+          "min_ms": 2.362,
+          "result": {
+            "rows": 10,
+            "hash": "9d2cd8e7",
+            "sample": "[(11978,), (33253,)]"
+          }
+        },
+        "reeds": {
+          "first_ms": 2.776,
+          "median_ms": 2.491,
+          "p95_ms": 3.537,
+          "min_ms": 2.405,
+          "result": {
+            "rows": 10,
+            "hash": "58a3bbd7",
+            "sample": "[(11804,), (25892,)]"
+          }
+        },
+        "favorite": {
+          "first_ms": 2.537,
+          "median_ms": 2.575,
+          "p95_ms": 2.845,
+          "min_ms": 2.462,
+          "result": {
+            "rows": 10,
+            "hash": "314c572a",
+            "sample": "[(16592,), (20288,)]"
+          }
+        },
+        "density": {
+          "first_ms": 2.671,
+          "median_ms": 2.872,
+          "p95_ms": 3.269,
+          "min_ms": 2.747,
+          "result": {
+            "rows": 10,
+            "hash": "ee9398ce",
+            "sample": "[(32630,), (32719,)]"
+          }
+        },
+        "found": {
+          "first_ms": 2.789,
+          "median_ms": 2.548,
+          "p95_ms": 2.722,
+          "min_ms": 2.369,
+          "result": {
+            "rows": 10,
+            "hash": "b6328364",
+            "sample": "[(18988,), (23996,)]"
+          }
+        },
+        "random": {
+          "first_ms": 2.357,
+          "median_ms": 2.263,
+          "p95_ms": 2.453,
+          "min_ms": 2.167,
+          "result": {
+            "rows": 10,
+            "hash": "560ed941",
+            "sample": "[(14851,), (29726,)]"
+          }
+        },
+        "stages": {
+          "first_ms": 2.293,
+          "median_ms": 2.229,
+          "p95_ms": 2.644,
+          "min_ms": 2.037,
+          "result": {
+            "rows": 10,
+            "hash": "e9fd4fe4",
+            "sample": "[(10681,), (20908,)]"
+          }
+        },
+        "weddings": {
+          "first_ms": 2.165,
+          "median_ms": 2.286,
+          "p95_ms": 2.423,
+          "min_ms": 2.212,
+          "result": {
+            "rows": 10,
+            "hash": "630e5253",
+            "sample": "[(14159,), (25370,)]"
+          }
+        },
+        "phones": {
+          "first_ms": 2.46,
+          "median_ms": 2.389,
+          "p95_ms": 2.633,
+          "min_ms": 2.165,
+          "result": {
+            "rows": 10,
+            "hash": "5ef9ef4d",
+            "sample": "[(1402,), (15023,)]"
+          }
+        },
+        "maintaining": {
+          "first_ms": 2.601,
+          "median_ms": 2.292,
+          "p95_ms": 2.497,
+          "min_ms": 2.12,
+          "result": {
+            "rows": 10,
+            "hash": "5832ea47",
+            "sample": "[(14930,), (19547,)]"
+          }
+        },
+        "yellow": {
+          "first_ms": 2.538,
+          "median_ms": 2.462,
+          "p95_ms": 2.676,
+          "min_ms": 2.19,
+          "result": {
+            "rows": 10,
+            "hash": "3ead0ba1",
+            "sample": "[(15307,), (22700,)]"
+          }
+        },
+        "breaking": {
+          "first_ms": 2.218,
+          "median_ms": 1.841,
+          "p95_ms": 2.015,
+          "min_ms": 1.763,
+          "result": {
+            "rows": 10,
+            "hash": "93087473",
+            "sample": "[(20582,), (24152,)]"
+          }
+        },
+        "contents": {
+          "first_ms": 2.2,
+          "median_ms": 2.065,
+          "p95_ms": 2.206,
+          "min_ms": 1.907,
+          "result": {
+            "rows": 10,
+            "hash": "614b13b0",
+            "sample": "[(15854,), (17945,)]"
+          }
+        },
+        "holds": {
+          "first_ms": 2.5,
+          "median_ms": 2.17,
+          "p95_ms": 2.602,
+          "min_ms": 2.109,
+          "result": {
+            "rows": 10,
+            "hash": "40b4165b",
+            "sample": "[(19985,), (27527,)]"
+          }
+        },
+        "teaching": {
+          "first_ms": 2.39,
+          "median_ms": 2.398,
+          "p95_ms": 2.48,
+          "min_ms": 2.294,
+          "result": {
+            "rows": 10,
+            "hash": "12ec9ef9",
+            "sample": "[(29887,), (3719,)]"
+          }
+        }
+      }
+    },
+    "C2": {
+      "name": "Vector Search",
+      "status": "ok",
+      "note": "k-NN HNSW (Lucene engine, cosine)",
+      "summary": {
+        "ops": 250,
+        "wall_s": 0.742,
+        "ops_per_sec": 337.1,
+        "p50_ms": 2.933,
+        "p95_ms": 3.612,
+        "p99_ms": 4.022,
+        "mean_ms": 2.966,
+        "recall_at_10": 0.876,
+        "queries": 50
+      }
+    },
+    "A2": {
+      "name": "Single Insert",
+      "status": "ok",
+      "partial": true,
+      "note": "index one document at a time (refresh=false)",
+      "summary": {
+        "ops": 1000,
+        "wall_s": 3.175,
+        "ops_per_sec": 314.9,
+        "p50_ms": 2.774,
+        "p95_ms": 5.133,
+        "p99_ms": 9.882,
+        "mean_ms": 3.174,
+        "planned": 1000,
+        "errors": 0,
+        "stopped_by_budget": false
+      }
+    },
+    "A3": {
+      "name": "Update / Delete",
+      "status": "ok",
+      "partial": true,
+      "summary": {
+        "update_ops_per_sec": 328.2,
+        "update_p50_ms": 2.812,
+        "delete_ops_per_sec": 371.9,
+        "delete_p50_ms": 2.476,
+        "ops_per_sec": 348.8
+      },
+      "details": {
+        "update": {
+          "ops": 500,
+          "wall_s": 1.523,
+          "ops_per_sec": 328.2,
+          "p50_ms": 2.812,
+          "p95_ms": 4.357,
+          "p99_ms": 6.258,
+          "mean_ms": 3.046,
+          "planned": 500,
+          "errors": 0,
+          "stopped_by_budget": false
+        },
+        "delete": {
+          "ops": 500,
+          "wall_s": 1.344,
+          "ops_per_sec": 371.9,
+          "p50_ms": 2.476,
+          "p95_ms": 3.742,
+          "p99_ms": 6.751,
+          "mean_ms": 2.688,
+          "planned": 500,
+          "errors": 0,
+          "stopped_by_budget": false
+        }
+      }
+    },
+    "D1": {
+      "name": "Concurrency",
+      "status": "ok",
+      "note": "Point lookups from many threads at once (Python threads; the client may be a bottleneck)",
+      "summary": {
+        "ops_per_sec_max_threads": 2827.9,
+        "p95_ms_max_threads": 35.392,
+        "best_ops_per_sec": 2908.5,
+        "best_threads": 10,
+        "errors": 0
+      },
+      "details": {
+        "threads_1": {
+          "ops": 40617,
+          "wall_s": 15.0,
+          "ops_per_sec": 2707.7,
+          "p50_ms": 0.347,
+          "p95_ms": 0.519,
+          "p99_ms": 0.663,
+          "mean_ms": 0.369,
+          "threads": 1,
+          "errors": 0
+        },
+        "threads_10": {
+          "ops": 43635,
+          "wall_s": 15.003,
+          "ops_per_sec": 2908.5,
+          "p50_ms": 3.126,
+          "p95_ms": 6.702,
+          "p99_ms": 8.878,
+          "mean_ms": 3.437,
+          "threads": 10,
+          "errors": 0
+        },
+        "threads_50": {
+          "ops": 42459,
+          "wall_s": 15.014,
+          "ops_per_sec": 2827.9,
+          "p50_ms": 16.145,
+          "p95_ms": 35.392,
+          "p99_ms": 46.612,
+          "mean_ms": 17.667,
+          "threads": 50,
+          "errors": 0
+        }
+      }
+    },
+    "D2": {
+      "name": "Mixed Workload 80/20",
+      "status": "ok",
+      "summary": {
+        "ops": 791474,
+        "wall_s": 300.023,
+        "ops_per_sec": 2638.0,
+        "p50_ms": 3.185,
+        "p95_ms": 8.272,
+        "p99_ms": 10.691,
+        "mean_ms": 3.79,
+        "threads": 10,
+        "errors": 0,
+        "seconds": 300
+      }
+    },
+    "E2": {
+      "name": "Memory Usage",
+      "status": "ok",
+      "summary": {
+        "containers": {
+          "dbrunner_opensearch_L_20261221-235329": {
+            "idle_mb": 57.4,
+            "peak_mb": 770.5,
+            "peak_phase": "A1",
+            "peak_cpu_pct": 129.2
+          },
+          "dbbench-opensearch-1": {
+            "idle_mb": 4656.1,
+            "peak_mb": 4908.0,
+            "peak_phase": "D2",
+            "peak_cpu_pct": 399.2
+          }
+        },
+        "idle_total_mb": 4656.1,
+        "peak_total_mb": 4908.0,
+        "peak_phase": "D2",
+        "samples": 278
+      }
+    }
+  }
+}

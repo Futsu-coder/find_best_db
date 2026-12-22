@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "db": "supabase_rest",
+    "size": "M",
+    "run_id": "supabase_rest_M_20261221-214226",
+    "started": "2026-12-21T14:42:29+00:00",
+    "python": "3.12.16",
+    "host": "13th Gen Intel(R) Core(TM) i5-13400F | RAM 15.8 GB | Docker 29.1.3",
+    "limits": "4 CPU / 6 GB per container",
+    "quick": false,
+    "packages": {
+      "duckdb": "2.0.1",
+      "sqlite-vec": "0.1.9",
+      "psycopg": "3.3.10",
+      "clickhouse-connect": "1.14.0",
+      "opensearch-py": "3.2.0",
+      "qdrant-client": "1.20.1",
+      "valkey": "6.2.0",
+      "pyarrow": "26.0.1",
+      "fastembed": "0.10.0",
+      "requests": "2.34.2",
+      "sqlite_library": "3.46.1"
+    },
+    "dataset": {
+      "size": "M",
+      "counts": {
+        "users": 100000,
+        "products": 10000,
+        "orders": 1000000
+      },
+      "products_source": "amazon",
+      "amazon_file": "meta_Musical_Instruments.jsonl",
+      "fake_embeddings": false,
+      "seed": 42,
+      "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "generated_at": "2026-12-20T07:44:17+00:00",
+      "seconds": 144.5
+    },
+    "embedded": false,
+    "durability": "same as postgres (fsync=on, synchronous_commit=on)",
+    "indexes": "PK id, orders(status, created_at), GIN tsvector, HNSW pgvector",
+    "server_version": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit | pgvector 1.0.0 | postgrest/12.2.3",
+    "finished": "2026-12-21T14:43:10+00:00"
+  },
+  "rounds": {
+    "A1": {
+      "name": "Bulk Insert",
+      "status": "ok",
+      "note": "POST JSON in batches of 5,000 rows through the REST API, then indexes over SQL",
+      "summary": {
+        "rows": 1110000,
+        "load_s": 15.2,
+        "index_s": 4.04,
+        "total_s": 19.24,
+        "rows_per_sec": 73038
+      },
+      "details": {
+        "retries_404": 0
+      }
+    },
+    "B3": {
+      "name": "Aggregation",
+      "status": "ok",
+      "note": "RPC function",
+      "summary": {
+        "queries": 4,
+        "total_median_ms": 593.966,
+        "median_of_medians_ms": 114.983
+      },
+      "details": {
+        "q1_status": {
+          "first_ms": 106.9,
+          "median_ms": 104.936,
+          "p95_ms": 108.789,
+          "min_ms": 103.35,
+          "result": {
+            "rows": 4,
+            "hash": "11be3027",
+            "sample": "[('cancelled', 49982, 28537569.37), ('completed', 700017, 393725790.33)]"
+          }
+        },
+        "q2_month": {
+          "first_ms": 260.464,
+          "median_ms": 269.837,
+          "p95_ms": 290.758,
+          "min_ms": 260.997,
+          "result": {
+            "rows": 35,
+            "hash": "bf447631",
+            "sample": "[('2024-01', 16323286.73), ('2024-02', 15570855.46)]"
+          }
+        },
+        "q3_distinct_users": {
+          "first_ms": 130.759,
+          "median_ms": 125.029,
+          "p95_ms": 130.539,
+          "min_ms": 122.857,
+          "result": {
+            "rows": 1,
+            "hash": "35b9f2bc",
+            "sample": "[(99578,)]"
+          }
+        },
+        "q4_top_products": {
+          "first_ms": 96.397,
+          "median_ms": 94.164,
+          "p95_ms": 96.324,
+          "min_ms": 90.24,
+          "result": {
+            "rows": 10,
+            "hash": "f8eb0d13",
+            "sample": "[(1, 3053717.24), (10000, 5629093.36)]"
+          }
+        }
+      }
+    },
+    "E2": {
+      "name": "Memory Usage",
+      "status": "ok",
+      "summary": {
+        "containers": {
+          "dbrunner_supabase_rest_M_20261221-214226": {
+            "idle_mb": 44.0,
+            "peak_mb": 245.3,
+            "peak_phase": "A1",
+            "peak_cpu_pct": 60.4
+          },
+          "dbbench-postgres-1": {
+            "idle_mb": 118.4,
+            "peak_mb": 1348.6,
+            "peak_phase": "A1",
+            "peak_cpu_pct": 183.5
+          },
+          "dbbench-postgrest-1": {
+            "idle_mb": 7.5,
+            "peak_mb": 175.2,
+            "peak_phase": "A1",
+            "peak_cpu_pct": 41.8
+          }
+        },
+        "idle_total_mb": 125.9,
+        "peak_total_mb": 1523.8,
+        "peak_phase": "A1",
+        "samples": 20
+      }
+    }
+  }
+}
